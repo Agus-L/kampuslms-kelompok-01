@@ -106,7 +106,11 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" style="padding: 1.5rem; text-align: center; color: var(--text-muted, #94a3b8);">Belum ada data mata kuliah.</td>
+                                <td colspan="6" style="padding: 2.25rem 1rem; text-align: center; color: var(--text-muted, #94a3b8);">
+                                    <div style="font-size: 2rem; margin-bottom: 0.35rem;">📚</div>
+                                    <div style="font-weight: 700; color: var(--text-main, #f8fafc); margin-bottom: 0.25rem;">Belum Ada Data Mata Kuliah</div>
+                                    <div style="font-size: 0.88rem;">Data transkrip nilai akan tampil setelah mahasiswa terdaftar dan memiliki nilai mata kuliah.</div>
+                                </td>
                             </tr>
                         @endforelse
                     </tbody>

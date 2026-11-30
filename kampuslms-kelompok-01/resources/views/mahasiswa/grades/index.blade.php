@@ -97,10 +97,15 @@
             </h2>
 
             @if($assignments->isEmpty())
-                <div style="text-align: center; padding: 2.5rem 1rem; background: var(--bg, #0f172a); border: 1px dashed var(--card-border, #334155); border-radius: 0.75rem; color: var(--text-muted, #94a3b8);">
-                    <div style="font-size: 2rem; margin-bottom: 0.35rem;">📋</div>
-                    <p style="margin: 0; font-size: 0.95rem;">Belum ada penugasan yang dipublikasikan di mata kuliah ini.</p>
-                </div>
+                <x-empty-state
+                    icon="📋"
+                    title="Belum Ada Penugasan"
+                    message="Belum ada penugasan yang dipublikasikan di mata kuliah ini. Nilai dan umpan balik akan tampil di sini setelah dosen menerbitkan tugas."
+                    :actionUrl="route('mahasiswa.courses.show', $course)"
+                    actionLabel="← Kembali ke Detail MK"
+                    :compact="true"
+                    :dashed="true"
+                />
             @else
                 <div style="overflow-x: auto; border-radius: 0.5rem;">
                     <table style="width: 100%; border-collapse: collapse;">

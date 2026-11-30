@@ -222,19 +222,39 @@
                 </div>
             </div>
         @empty
-            <div class="empty-state">
-                @if (request('q') || request('status'))
-                    <p>📭 Tidak ada mata kuliah yang cocok dengan pencarian/filter Anda.
-                        <a href="{{ $courseIndexRoute }}">Tampilkan semua</a>.
-                    </p>
-                @else
-                    <p>📭 Belum ada mata kuliah.
-                        @if($role === 'admin')
-                            <a href="{{ route('admin.courses.create') }}">Tambah sekarang</a>.
-                        @endif
-                    </p>
-                @endif
-            </div>
+            @if (request('q') || request('status'))
+                <x-empty-state
+                    icon="🔍"
+                    title="Tidak Ada Mata Kuliah yang Cocok"
+                    message="Tidak ditemukan mata kuliah yang sesuai dengan kata kunci pencarian atau filter status Anda saat ini."
+                    :actionUrl="$courseIndexRoute"
+                    actionLabel="↺ Tampilkan Semua Mata Kuliah"
+                />
+            @elseif ($role === 'admin')
+                <x-empty-state
+                    icon="📚"
+                    title="Belum Ada Mata Kuliah"
+                    message="Belum ada mata kuliah yang dibuat di sistem. Tambahkan mata kuliah pertama untuk memulai perkuliahan."
+                    :actionUrl="route('admin.courses.create')"
+                    actionLabel="+ Tambah Mata Kuliah"
+                />
+            @elseif ($role === 'dosen')
+                <x-empty-state
+                    icon="📚"
+                    title="Belum Ada Mata Kuliah yang Diampu"
+                    message="Anda belum ditugaskan mengampu mata kuliah apa pun saat ini. Hubungi Administrator apabila jadwal kelas belum muncul."
+                    :actionUrl="route('dashboard')"
+                    actionLabel="← Kembali ke Dashboard"
+                />
+            @else
+                <x-empty-state
+                    icon="📚"
+                    title="Belum Ada Mata Kuliah Terdaftar"
+                    message="Anda belum terdaftar pada mata kuliah apa pun semester ini. Hubungi Dosen pengampu atau Bagian Akademik untuk pendaftaran kelas."
+                    :actionUrl="route('dashboard')"
+                    actionLabel="← Kembali ke Dashboard"
+                />
+            @endif
         @endforelse
     </div>
 

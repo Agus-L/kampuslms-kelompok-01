@@ -1,4 +1,4 @@
-x-layout :title="'Laporan Transkrip Pengampu — Kampus LMS'">
+<x-layout :title="'Laporan Transkrip Pengampu — Kampus LMS'">
     <div class="page-container">
         {{-- Breadcrumb --}}
         <nav class="breadcrumb" style="margin-bottom: 1rem;">
@@ -154,15 +154,25 @@ x-layout :title="'Laporan Transkrip Pengampu — Kampus LMS'">
                         </table>
                     </div>
                 @else
-                    <div style="text-align: center; padding: 2rem; color: var(--text-muted, #94a3b8);">
-                        Belum ada mahasiswa terdaftar di mata kuliah ini.
-                    </div>
+                    <x-empty-state
+                        icon="👥"
+                        title="Belum Ada Mahasiswa Terdaftar"
+                        message="Belum ada mahasiswa yang terdaftar pada mata kuliah ini. Daftarkan mahasiswa agar rekap nilainya muncul di laporan transkrip."
+                        :actionUrl="route('dosen.courses.enrollments.create', $course['id'])"
+                        actionLabel="+ Daftarkan Mahasiswa"
+                        :compact="true"
+                        :dashed="true"
+                    />
                 @endif
             </div>
         @empty
-            <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 1rem; padding: 3rem; text-align: center; color: var(--text-muted, #94a3b8);">
-                Anda belum mengampu mata kuliah apa pun.
-            </div>
+            <x-empty-state
+                icon="📚"
+                title="Belum Ada Mata Kuliah yang Diampu"
+                message="Anda belum ditugaskan mengampu mata kuliah apa pun saat ini. Hubungi Administrator untuk penetapan jadwal mengajar."
+                :actionUrl="route('dosen.courses.index')"
+                actionLabel="← Lihat Daftar Mata Kuliah"
+            />
         @endforelse
     </div>
 </x-layout>

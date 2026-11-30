@@ -170,8 +170,10 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" style="padding: 2rem; text-align: center; color: var(--text-muted, #94a3b8);">
-                                    Belum ada tugas yang dipublikasikan pada mata kuliah ini.
+                                <td colspan="7" style="padding: 2.25rem 1rem; text-align: center; color: var(--text-muted, #94a3b8);">
+                                    <div style="font-size: 2rem; margin-bottom: 0.35rem;">📝</div>
+                                    <div style="font-weight: 700; color: var(--text-main, #f8fafc); margin-bottom: 0.25rem;">Belum Ada Penugasan yang Dipublikasikan</div>
+                                    <div style="font-size: 0.88rem;">Rincian nilai dan rekap presensi tugas akan tampil otomatis setelah dosen menerbitkan tugas di mata kuliah ini.</div>
                                 </td>
                             </tr>
                         @endforelse
