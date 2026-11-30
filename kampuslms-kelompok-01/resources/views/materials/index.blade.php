@@ -56,17 +56,31 @@
 
         {{-- List Materi --}}
         @if ($materials->isEmpty())
-            <div style="text-align: center; padding: 3rem 1rem; background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 1rem; color: var(--text-muted, #94a3b8);">
-                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📂</div>
-                <h3 style="color: var(--text-main, #f8fafc); font-weight: 700; margin-bottom: 0.25rem;">Belum Ada Materi</h3>
-                <p>Belum ada materi perkuliahan yang diunggah untuk kelas ini.</p>
-            </div>
+            @can('create', [\App\Models\Material::class, $course])
+                <x-empty-state
+                    icon="📂"
+                    title="Belum Ada Materi"
+                    message="Belum ada materi perkuliahan yang diunggah untuk kelas ini. Tambahkan modul berkas atau tautan referensi pertama."
+                    :actionUrl="route('dosen.courses.materials.create', $course)"
+                    actionLabel="+ Tambah Materi"
+                    :secondaryUrl="route('dosen.courses.show', $course)"
+                    secondaryLabel="← Detail MK"
+                />
+            @else
+                <x-empty-state
+                    icon="📂"
+                    title="Belum Ada Materi"
+                    message="Dosen belum mengunggah materi perkuliahan untuk kelas ini. Silakan periksa kembali nanti."
+                    :actionUrl="route('mahasiswa.courses.show', $course)"
+                    actionLabel="← Kembali ke Detail MK"
+                />
+            @endcan
         @else
             <div style="display: grid; gap: 1rem;">
                 @foreach ($materials as $material)
-                    <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 0.75rem; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 0.75rem; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                         <div>
-                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.35rem;">
                                 <span style="font-size: 1.2rem;">{{ $material->type === 'link' ? '🔗' : '📄' }}</span>
                                 <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main, #f8fafc); margin: 0;">
                                     {{ $material->title }}

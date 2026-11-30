@@ -129,7 +129,15 @@
                             </div>
                         </div>
                     @empty
-                        <p style="color: var(--text-muted); font-size: 0.88rem;">Belum ada pengguna terdaftar.</p>
+                        <x-empty-state
+                            icon="👥"
+                            title="Belum Ada Pengguna"
+                            message="Belum ada pengguna terdaftar di sistem."
+                            :actionUrl="route('admin.users.create')"
+                            actionLabel="+ Tambah Pengguna"
+                            :compact="true"
+                            :dashed="true"
+                        />
                     @endforelse
                 </div>
             </div>
@@ -161,7 +169,15 @@
                             </a>
                         </div>
                     @empty
-                        <p style="color: var(--text-muted); font-size: 0.88rem;">Belum ada mata kuliah.</p>
+                        <x-empty-state
+                            icon="📚"
+                            title="Belum Ada Mata Kuliah"
+                            message="Belum ada mata kuliah yang dibuat di sistem."
+                            :actionUrl="route('admin.courses.create')"
+                            actionLabel="+ Tambah Mata Kuliah"
+                            :compact="true"
+                            :dashed="true"
+                        />
                     @endforelse
                 </div>
             </div>

@@ -56,17 +56,31 @@
 
         {{-- List Tugas --}}
         @if ($assignments->isEmpty())
-            <div style="text-align: center; padding: 3rem 1rem; background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 1rem; color: var(--text-muted, #94a3b8);">
-                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📋</div>
-                <h3 style="color: var(--text-main, #f8fafc); font-weight: 700; margin-bottom: 0.25rem;">Belum Ada Tugas</h3>
-                <p>Tidak ada penugasan aktif untuk mata kuliah ini.</p>
-            </div>
+            @can('create', [\App\Models\Assignment::class, $course])
+                <x-empty-state
+                    icon="📋"
+                    title="Belum Ada Tugas"
+                    message="Belum ada penugasan yang dibuat untuk mata kuliah ini. Buat tugas pertama untuk dibagikan ke mahasiswa."
+                    :actionUrl="route('dosen.courses.assignments.create', $course)"
+                    actionLabel="+ Buat Tugas Baru"
+                    :secondaryUrl="route('dosen.courses.show', $course)"
+                    secondaryLabel="← Detail MK"
+                />
+            @else
+                <x-empty-state
+                    icon="📋"
+                    title="Belum Ada Tugas"
+                    message="Belum ada tugas yang diterbitkan untuk mata kuliah ini. Dosen akan menambahkannya nanti."
+                    :actionUrl="route('mahasiswa.courses.show', $course)"
+                    actionLabel="← Kembali ke Detail MK"
+                />
+            @endcan
         @else
             <div style="display: grid; gap: 1rem;">
                 @foreach ($assignments as $assignment)
-                    <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 0.75rem; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 0.75rem; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                         <div>
-                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.35rem;">
                                 <span style="font-size: 1.2rem;">📝</span>
                                 <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main, #f8fafc); margin: 0;">
                                     {{ $assignment->title }}
@@ -78,8 +92,8 @@
                             <p style="color: var(--text-muted, #94a3b8); font-size: 0.85rem; margin: 0 0 0.5rem 0;">
                                 {{ Str::limit($assignment->instructions, 120) }}
                             </p>
-                            <div style="display: flex; gap: 1rem; font-size: 0.78rem; color: var(--text-muted, #94a3b8);">
-                                <span>⏰ Tenggat: <strong style="color: #f87171;">{{ $assignment->due_at->format('d M Y, H:i') }} WITA</strong></span>
+                            <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.78rem; color: var(--text-muted, #94a3b8);">
+                                <span>⏰ Tenggat: <strong style="color: #f87171;">{{ $assignment->due_at ? $assignment->due_at->format('d M Y, H:i') . ' WITA' : 'Tanpa batas waktu' }}</strong></span>
                                 <span>Status: <strong style="color: var(--text-main, #f8fafc);">{{ ucfirst($assignment->status) }}</strong></span>
                             </div>
                         </div>
