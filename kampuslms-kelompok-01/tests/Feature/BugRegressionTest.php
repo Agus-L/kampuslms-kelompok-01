@@ -4,8 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Assignment;
 use App\Models\Course;
+use App\Models\Grade;
 use App\Models\Submission;
 use App\Models\User;
+use App\Notifications\AssignmentPublishedNotification;
+use App\Notifications\SubmissionGradedNotification;
+use App\Services\TranscriptService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -175,5 +179,56 @@ class BugRegressionTest extends TestCase
         );
 
         $ownerResponse->assertOk();
+    }
+
+    /**
+     * Uji Regresi Integrasi 1 (Minggu 15): Mata kuliah tanpa nilai tidak boleh menarik turun IPK Kumulatif.
+     */
+    public function test_ungraded_courses_do_not_drag_down_cumulative_gpa(): void
+    {
+        // Mahasiswa 1 diberi nilai 82.50 (A- = 3.75) pada mata kuliah pertama (3 SKS)
+        Grade::factory()->create([
+            'submission_id' => $this->submissionMhs1->id,
+            'graded_by' => $this->dosen->id,
+            'score' => 82.5,
+        ]);
+
+        // Tambah 2 mata kuliah lain (total 6 SKS tambahan) yang belum memiliki nilai sama sekali
+        $ungradedCourse1 = Course::factory()->create([
+            'lecturer_id' => $this->dosen->id,
+            'status' => 'active',
+            'sks' => 3,
+        ]);
+        $ungradedCourse2 = Course::factory()->create([
+            'lecturer_id' => $this->dosen->id,
+            'status' => 'active',
+            'sks' => 3,
+        ]);
+        $ungradedCourse1->students()->attach($this->mahasiswa1->id);
+        $ungradedCourse2->students()->attach($this->mahasiswa1->id);
+
+        $data = app(TranscriptService::class)->getStudentCumulativeData($this->mahasiswa1);
+
+        $this->assertSame(9, $data['summary']['total_credits_taken']);
+        $this->assertSame(3, $data['summary']['total_credits_passed']);
+        $this->assertSame(3.75, $data['summary']['gpa']);
+    }
+
+    /**
+     * Uji Regresi Integrasi 2 (Minggu 15): Notifikasi database dipisah dari antrean mail agar SMTP lambat tidak memblokir lonceng in-app.
+     */
+    public function test_notifications_isolate_database_and_mail_queues(): void
+    {
+        $grade = Grade::factory()->create([
+            'submission_id' => $this->submissionMhs1->id,
+            'graded_by' => $this->dosen->id,
+            'score' => 90,
+        ]);
+
+        $assignmentNotif = new AssignmentPublishedNotification($this->assignment);
+        $gradeNotif = new SubmissionGradedNotification($grade);
+
+        $this->assertSame(['database' => 'default', 'mail' => 'mail'], $assignmentNotif->viaQueues());
+        $this->assertSame(['database' => 'default', 'mail' => 'mail'], $gradeNotif->viaQueues());
     }
 }

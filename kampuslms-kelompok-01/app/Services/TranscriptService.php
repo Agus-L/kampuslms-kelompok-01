@@ -47,6 +47,7 @@ class TranscriptService
 
         $courseResults = [];
         $totalCreditsTaken = 0;
+        $totalCreditsGraded = 0;
         $totalCreditsPassed = 0;
         $totalQualityPoints = 0.0;
 
@@ -72,8 +73,13 @@ class TranscriptService
                 $totalCreditsPassed += $sks;
             }
 
-            $qualityPoints = round($sks * $courseGrade['grade_point'], 2);
-            $totalQualityPoints += $qualityPoints;
+            if ($courseGrade['final_score'] !== null) {
+                $totalCreditsGraded += $sks;
+                $qualityPoints = round($sks * $courseGrade['grade_point'], 2);
+                $totalQualityPoints += $qualityPoints;
+            } else {
+                $qualityPoints = 0.0;
+            }
 
             // Akumulasi presensi tugas global
             $globalTotalAssignments += $courseAttendance['total_mandatory'];
@@ -97,10 +103,9 @@ class TranscriptService
             ];
         }
 
-        // Hitung Indeks Prestasi Kumulatif (IPK)
-        // IPK = Total Angka Mutu / Total SKS Diambil (standar BAN-PT/akademik)
-        $gpa = $totalCreditsTaken > 0
-            ? round($totalQualityPoints / $totalCreditsTaken, 2)
+        // Hitung Indeks Prestasi Kumulatif (IPK) hanya dari mata kuliah yang sudah memiliki nilai akhir
+        $gpa = $totalCreditsGraded > 0
+            ? round($totalQualityPoints / $totalCreditsGraded, 2)
             : 0.00;
 
         // Persentase kehadiran tugas kumulatif
