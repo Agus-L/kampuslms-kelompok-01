@@ -2,6 +2,7 @@
 
 namespace App\Events;
 
+use App\Listeners\SendAssignmentPublishedNotification;
 use App\Models\Assignment;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Foundation\Events\Dispatchable;
@@ -14,7 +15,7 @@ use Illuminate\Queue\SerializesModels;
  * Listener yang mendengarkan event ini akan mengirim notifikasi ke seluruh
  * mahasiswa yang terdaftar di mata kuliah terkait.
  *
- * @see \App\Listeners\SendAssignmentPublishedNotification
+ * @see SendAssignmentPublishedNotification
  */
 class AssignmentPublished
 {

@@ -15,7 +15,7 @@ class TranscriptServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new TranscriptService();
+        $this->service = new TranscriptService;
     }
 
     /**

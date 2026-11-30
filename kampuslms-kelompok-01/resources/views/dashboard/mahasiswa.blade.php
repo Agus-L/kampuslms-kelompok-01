@@ -88,7 +88,7 @@
                                         </a>
                                     </div>
                                     <div style="font-size: 0.8rem; color: var(--text-muted);">
-                                        {{ $assign->course->name ?? '' }} · Tenggat: {{ $assign->due_at ? $assign->due_at->format('d M Y, H:i') : 'Tanpa batas' }}
+                                        {{ $assign->course->name ?? '' }} · Tenggat Waktu: {{ $assign->due_at ? $assign->due_at->format('d M Y, H:i') . ' WITA' : 'Tanpa batas waktu' }}
                                     </div>
                                 </div>
 

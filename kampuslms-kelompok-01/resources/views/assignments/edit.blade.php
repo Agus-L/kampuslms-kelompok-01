@@ -47,7 +47,7 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
                     {{-- Deadline (due_at) --}}
                     <div class="form-group">
-                        <label for="due_at" class="form-label">Tenggat Waktu (Deadline) <span class="required">*</span></label>
+                        <label for="due_at" class="form-label">Tenggat Waktu <span class="required">*</span></label>
                         <input type="datetime-local" id="due_at" name="due_at"
                                class="form-input @error('due_at') form-input-error @enderror"
                                value="{{ old('due_at', $assignment->due_at ? $assignment->due_at->format('Y-m-d\TH:i') : '') }}" required>

@@ -67,15 +67,15 @@ class SubmissionGradedNotification extends Notification implements ShouldQueue
     {
         $submission = $this->grade->submission;
         $assignment = $submission->assignment;
-        $course     = $assignment->course;
+        $course = $assignment->course;
 
         return [
-            'grade_id'         => $this->grade->id,
-            'submission_id'    => $submission->id,
+            'grade_id' => $this->grade->id,
+            'submission_id' => $submission->id,
             'assignment_title' => $assignment->title,
-            'course_name'      => $course->name,
-            'message'          => "Hasil pengumpulan '{$assignment->title}' pada mata kuliah {$course->name} telah diperiksa oleh dosen.",
-            'action_url'       => route('mahasiswa.submissions.show', $submission->id),
+            'course_name' => $course->name,
+            'message' => "Hasil pengumpulan '{$assignment->title}' pada mata kuliah {$course->name} telah diperiksa oleh dosen.",
+            'action_url' => route('mahasiswa.submissions.show', $submission->id),
         ];
     }
 
@@ -86,7 +86,7 @@ class SubmissionGradedNotification extends Notification implements ShouldQueue
     {
         $submission = $this->grade->submission;
         $assignment = $submission->assignment;
-        $course     = $assignment->course;
+        $course = $assignment->course;
 
         $mail = (new MailMessage)
             ->subject("[LMS] Nilai Keluar: {$assignment->title}")
@@ -111,7 +111,7 @@ class SubmissionGradedNotification extends Notification implements ShouldQueue
     {
         Log::error('SubmissionGradedNotification gagal terkirim.', [
             'grade_id' => $this->grade->id,
-            'error'    => $exception->getMessage(),
+            'error' => $exception->getMessage(),
         ]);
     }
 }

@@ -20,28 +20,28 @@ class PaginationTest extends TestCase
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
             'course_id' => $course->id,
-            'status'    => 'published',
+            'status' => 'published',
         ]);
 
         // Daftarkan 20 mahasiswa ke kelas
         $students = User::factory()->count(20)->create(['role' => 'mahasiswa']);
         $course->students()->attach($students->pluck('id'), [
             'enrolled_at' => now(),
-            'created_at'  => now(),
-            'updated_at'  => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         // Buat submission untuk 5 mahasiswa pertama
         foreach ($students->take(5) as $student) {
             Submission::create([
                 'assignment_id' => $assignment->id,
-                'user_id'       => $student->id,
-                'file_path'     => 'private/materials/dummy.pdf',
+                'user_id' => $student->id,
+                'file_path' => 'private/materials/dummy.pdf',
                 'original_name' => 'dummy.pdf',
-                'file_size'     => 1024,
-                'mime_type'     => 'application/pdf',
-                'submitted_at'  => now(),
-                'is_late'       => false,
+                'file_size' => 1024,
+                'mime_type' => 'application/pdf',
+                'submitted_at' => now(),
+                'is_late' => false,
             ]);
         }
 
@@ -70,27 +70,27 @@ class PaginationTest extends TestCase
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
             'course_id' => $course->id,
-            'status'    => 'published',
+            'status' => 'published',
         ]);
 
         $students = User::factory()->count(10)->create(['role' => 'mahasiswa']);
         $course->students()->attach($students->pluck('id'), [
             'enrolled_at' => now(),
-            'created_at'  => now(),
-            'updated_at'  => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         // 3 mahasiswa mengumpulkan
         foreach ($students->take(3) as $student) {
             Submission::create([
                 'assignment_id' => $assignment->id,
-                'user_id'       => $student->id,
-                'file_path'     => 'private/materials/dummy.pdf',
+                'user_id' => $student->id,
+                'file_path' => 'private/materials/dummy.pdf',
                 'original_name' => 'dummy.pdf',
-                'file_size'     => 1024,
-                'mime_type'     => 'application/pdf',
-                'submitted_at'  => now(),
-                'is_late'       => false,
+                'file_size' => 1024,
+                'mime_type' => 'application/pdf',
+                'submitted_at' => now(),
+                'is_late' => false,
             ]);
         }
 
@@ -121,14 +121,14 @@ class PaginationTest extends TestCase
         $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
         $assignment = Assignment::factory()->create([
             'course_id' => $course->id,
-            'status'    => 'published',
+            'status' => 'published',
         ]);
 
         $mahasiswa = User::factory()->create(['role' => 'mahasiswa']);
         $course->students()->attach($mahasiswa->id, [
             'enrolled_at' => now(),
-            'created_at'  => now(),
-            'updated_at'  => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         $response = $this->actingAs($mahasiswa)->get(route('mahasiswa.assignments.submissions.index', $assignment));
@@ -140,4 +140,3 @@ class PaginationTest extends TestCase
         $this->assertInstanceOf(LengthAwarePaginator::class, $submissions);
     }
 }
-

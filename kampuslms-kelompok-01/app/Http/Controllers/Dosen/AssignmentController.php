@@ -76,11 +76,11 @@ class AssignmentController extends Controller
         $assignment->course_id = $course->id;
         $assignment->created_by = auth()->id();
 
-        if (!$request->has('allow_late')) {
+        if (! $request->has('allow_late')) {
             $assignment->allow_late = false;
         }
 
-        if (!$request->has('status')) {
+        if (! $request->has('status')) {
             $assignment->status = 'published';
         }
 
@@ -141,7 +141,7 @@ class AssignmentController extends Controller
 
         $data = $request->validated();
         $data['instructions'] = $data['instructions'] ?? '';
-        if (!$request->has('allow_late')) {
+        if (! $request->has('allow_late')) {
             $data['allow_late'] = false;
         }
 

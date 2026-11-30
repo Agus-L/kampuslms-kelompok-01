@@ -89,10 +89,10 @@
             {{-- Filter Status --}}
             <select name="status" class="filter-select" aria-label="Filter berdasarkan status">
                 <option value="">Semua Status</option>
-                <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
+                <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktif</option>
                 @if($role !== 'mahasiswa')
                     <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>Draft</option>
-                    <option value="archived" {{ request('status') === 'archived' ? 'selected' : '' }}>Archived</option>
+                    <option value="archived" {{ request('status') === 'archived' ? 'selected' : '' }}>Diarsipkan</option>
                 @endif
             </select>
 
@@ -120,7 +120,7 @@
                     untuk pencarian "<strong>{{ request('q') }}</strong>"
                 @endif
                 @if (request('status'))
-                    dengan status <strong>{{ ucfirst(request('status')) }}</strong>
+                    dengan status <strong>{{ request('status') === 'active' ? 'Aktif' : (request('status') === 'draft' ? 'Draft' : (request('status') === 'archived' ? 'Diarsipkan' : ucfirst(request('status')))) }}</strong>
                 @endif
             </span>
         </div>
@@ -157,7 +157,7 @@
                         📖 {{ $course->code }}
                     </span>
                     <span class="course-status course-status-{{ $course->status }}">
-                        {{ ucfirst($course->status) }}
+                        {{ $course->status === 'active' ? 'Aktif' : ($course->status === 'draft' ? 'Draft' : ($course->status === 'archived' ? 'Diarsipkan' : ucfirst($course->status))) }}
                     </span>
                 </div>
 

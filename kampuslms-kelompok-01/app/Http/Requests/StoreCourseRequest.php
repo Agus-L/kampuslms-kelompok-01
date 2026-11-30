@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,14 +13,13 @@ class StoreCourseRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // TODO: Ganti dengan Policy di minggu 7
         return true;
     }
 
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -67,26 +67,26 @@ class StoreCourseRequest extends FormRequest
     {
         return [
             'code.required' => 'Kode mata kuliah wajib diisi.',
-            'code.string'   => 'Kode mata kuliah harus berupa teks.',
-            'code.max'      => 'Kode mata kuliah maksimal terdiri dari :max karakter.',
-            'code.unique'   => 'Kode mata kuliah ini sudah terdaftar, silakan gunakan kode lain.',
+            'code.string' => 'Kode mata kuliah harus berupa teks.',
+            'code.max' => 'Kode mata kuliah maksimal terdiri dari :max karakter.',
+            'code.unique' => 'Kode mata kuliah ini sudah terdaftar, silakan gunakan kode lain.',
 
             'name.required' => 'Nama mata kuliah wajib diisi.',
-            'name.string'   => 'Nama mata kuliah harus berupa teks.',
-            'name.max'      => 'Nama mata kuliah tidak boleh lebih dari :max karakter.',
+            'name.string' => 'Nama mata kuliah harus berupa teks.',
+            'name.max' => 'Nama mata kuliah tidak boleh lebih dari :max karakter.',
 
             'description.string' => 'Deskripsi mata kuliah harus berupa teks.',
 
             'sks.required' => 'Bobot SKS wajib ditentukan.',
-            'sks.integer'  => 'Bobot SKS harus berupa angka bulat.',
-            'sks.min'      => 'Bobot SKS minimal :min SKS.',
-            'sks.max'      => 'Bobot SKS maksimal :max SKS.',
+            'sks.integer' => 'Bobot SKS harus berupa angka bulat.',
+            'sks.min' => 'Bobot SKS minimal :min SKS.',
+            'sks.max' => 'Bobot SKS maksimal :max SKS.',
 
             'lecturer_id.required' => 'Dosen pengampu wajib dipilih.',
-            'lecturer_id.exists'   => 'Dosen yang dipilih tidak valid atau bukan merupakan dosen aktif.',
+            'lecturer_id.exists' => 'Dosen yang dipilih tidak valid atau bukan merupakan dosen aktif.',
 
             'status.required' => 'Status mata kuliah wajib dipilih.',
-            'status.in'       => 'Status mata kuliah harus salah satu dari: draft, active, atau archived.',
+            'status.in' => 'Status mata kuliah harus salah satu dari: draft, active, atau archived.',
         ];
     }
 }

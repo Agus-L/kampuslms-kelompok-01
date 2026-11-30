@@ -65,12 +65,12 @@ class AssignmentPublishedNotification extends Notification implements ShouldQueu
 
         return [
             'assignment_id' => $this->assignment->id,
-            'course_id'     => $course->id,
-            'course_name'   => $course->name,
-            'title'         => $this->assignment->title,
-            'due_at'        => $this->assignment->due_at?->toIso8601String(),
-            'message'       => "Tugas baru '{$this->assignment->title}' telah dipublikasikan di mata kuliah {$course->name}.",
-            'action_url'    => route('mahasiswa.assignments.show', $this->assignment->id),
+            'course_id' => $course->id,
+            'course_name' => $course->name,
+            'title' => $this->assignment->title,
+            'due_at' => $this->assignment->due_at?->toIso8601String(),
+            'message' => "Tugas baru '{$this->assignment->title}' telah dipublikasikan di mata kuliah {$course->name}.",
+            'action_url' => route('mahasiswa.assignments.show', $this->assignment->id),
         ];
     }
 
@@ -101,7 +101,7 @@ class AssignmentPublishedNotification extends Notification implements ShouldQueu
     {
         Log::error('AssignmentPublishedNotification gagal terkirim.', [
             'assignment_id' => $this->assignment->id,
-            'error'         => $exception->getMessage(),
+            'error' => $exception->getMessage(),
         ]);
     }
 }

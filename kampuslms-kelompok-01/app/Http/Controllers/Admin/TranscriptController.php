@@ -44,9 +44,9 @@ class TranscriptController extends Controller
         }
 
         return view('transcripts.index', [
-            'data'    => $data,
+            'data' => $data,
             'student' => $user,
-            'type'    => 'cumulative',
+            'type' => 'cumulative',
         ]);
     }
 
@@ -79,9 +79,9 @@ class TranscriptController extends Controller
 
         if ($request->wantsJson()) {
             return response()->json([
-                'status'   => 'success',
+                'status' => 'success',
                 'filename' => $filename,
-                'data'     => $data,
+                'data' => $data,
             ]);
         }
 
@@ -90,10 +90,9 @@ class TranscriptController extends Controller
         }
 
         return response()->json([
-            'status'   => 'success',
+            'status' => 'success',
             'filename' => $filename,
-            'data'     => $data,
+            'data' => $data,
         ]);
     }
 }
-

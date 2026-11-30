@@ -20,11 +20,17 @@ class TranscriptControllerTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $dosen1;
+
     private User $dosen2;
+
     private User $mhs1;
+
     private User $mhs2;
+
     private Course $course1;
+
     private Course $course2;
 
     protected function setUp(): void
@@ -32,29 +38,29 @@ class TranscriptControllerTest extends TestCase
         parent::setUp();
 
         // 1. Inisialisasi User untuk masing-masing peran
-        $this->admin  = User::factory()->create(['role' => 'admin']);
+        $this->admin = User::factory()->create(['role' => 'admin']);
         $this->dosen1 = User::factory()->create(['role' => 'dosen']);
         $this->dosen2 = User::factory()->create(['role' => 'dosen']);
-        $this->mhs1   = User::factory()->create(['role' => 'mahasiswa']);
-        $this->mhs2   = User::factory()->create(['role' => 'mahasiswa']);
+        $this->mhs1 = User::factory()->create(['role' => 'mahasiswa']);
+        $this->mhs2 = User::factory()->create(['role' => 'mahasiswa']);
 
         // 2. Course 1 diampu dosen 1, diikuti mhs 1
         $this->course1 = Course::factory()->create([
             'lecturer_id' => $this->dosen1->id,
-            'status'      => 'active',
-            'code'        => 'IF101',
-            'name'        => 'Pemrograman Web',
-            'sks'         => 3,
+            'status' => 'active',
+            'code' => 'IF101',
+            'name' => 'Pemrograman Web',
+            'sks' => 3,
         ]);
         $this->course1->students()->attach($this->mhs1->id);
 
         // 3. Course 2 diampu dosen 2, diikuti mhs 2
         $this->course2 = Course::factory()->create([
             'lecturer_id' => $this->dosen2->id,
-            'status'      => 'active',
-            'code'        => 'IF201',
-            'name'        => 'Struktur Data',
-            'sks'         => 3,
+            'status' => 'active',
+            'code' => 'IF201',
+            'name' => 'Struktur Data',
+            'sks' => 3,
         ]);
         $this->course2->students()->attach($this->mhs2->id);
     }
@@ -101,7 +107,7 @@ class TranscriptControllerTest extends TestCase
     {
         $response = $this->actingAs($this->dosen1)->get(
             route('dosen.courses.students.transcript.show', [
-                'course'  => $this->course1,
+                'course' => $this->course1,
                 'student' => $this->mhs1,
             ])
         );
@@ -115,7 +121,7 @@ class TranscriptControllerTest extends TestCase
     {
         $response = $this->actingAs($this->dosen1)->get(
             route('dosen.courses.students.transcript.export.pdf', [
-                'course'  => $this->course1,
+                'course' => $this->course1,
                 'student' => $this->mhs1,
             ])
         );
@@ -128,7 +134,7 @@ class TranscriptControllerTest extends TestCase
         // Dosen 2 mencoba mengakses transkrip mhs 1 di Course 1 milik Dosen 1 -> Ditolak 403
         $response = $this->actingAs($this->dosen2)->get(
             route('dosen.courses.students.transcript.show', [
-                'course'  => $this->course1,
+                'course' => $this->course1,
                 'student' => $this->mhs1,
             ])
         );
@@ -141,7 +147,7 @@ class TranscriptControllerTest extends TestCase
         // Dosen 1 mencoba mengekspor Course 2 milik Dosen 2 -> Ditolak 403
         $response = $this->actingAs($this->dosen1)->get(
             route('dosen.courses.students.transcript.export.pdf', [
-                'course'  => $this->course2,
+                'course' => $this->course2,
                 'student' => $this->mhs2,
             ])
         );
@@ -153,7 +159,7 @@ class TranscriptControllerTest extends TestCase
     {
         $response = $this->actingAs($this->mhs1)->get(
             route('dosen.courses.students.transcript.show', [
-                'course'  => $this->course1,
+                'course' => $this->course1,
                 'student' => $this->mhs1,
             ])
         );
@@ -223,4 +229,3 @@ class TranscriptControllerTest extends TestCase
         $this->assertArrayNotHasKey('email', $response->json('courses.0.students.0') ?? []);
     }
 }
-

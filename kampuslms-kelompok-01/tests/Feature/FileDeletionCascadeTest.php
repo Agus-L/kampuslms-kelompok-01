@@ -28,8 +28,11 @@ class FileDeletionCascadeTest extends TestCase
     use RefreshDatabase;
 
     protected User $dosen;
+
     protected User $mahasiswa1;
+
     protected User $mahasiswa2;
+
     protected Course $course;
 
     protected function setUp(): void
@@ -44,7 +47,7 @@ class FileDeletionCascadeTest extends TestCase
 
         $this->course = Course::factory()->create([
             'lecturer_id' => $this->dosen->id,
-            'status'      => 'active',
+            'status' => 'active',
         ]);
 
         $this->course->students()->attach($this->mahasiswa1->id, ['enrolled_at' => now()]);
@@ -57,18 +60,18 @@ class FileDeletionCascadeTest extends TestCase
 
     public function test_material_deletion_removes_physical_file(): void
     {
-        $filePath = 'materials/courses/' . $this->course->id . '/modul_test.pdf';
+        $filePath = 'materials/courses/'.$this->course->id.'/modul_test.pdf';
         Storage::disk('local')->put($filePath, 'konten berkas materi test');
 
         $material = Material::factory()->create([
-            'course_id'   => $this->course->id,
+            'course_id' => $this->course->id,
             'uploaded_by' => $this->dosen->id,
-            'title'       => 'Materi Test Hapus',
-            'type'        => 'file',
-            'file_path'   => $filePath,
+            'title' => 'Materi Test Hapus',
+            'type' => 'file',
+            'file_path' => $filePath,
             'original_name' => 'modul_test.pdf',
-            'file_size'   => 1024,
-            'mime_type'   => 'application/pdf',
+            'file_size' => 1024,
+            'mime_type' => 'application/pdf',
         ]);
 
         // Pastikan berkas ada sebelum dihapus
@@ -85,11 +88,11 @@ class FileDeletionCascadeTest extends TestCase
     public function test_material_link_type_deletion_does_not_cause_error(): void
     {
         $material = Material::factory()->create([
-            'course_id'   => $this->course->id,
+            'course_id' => $this->course->id,
             'uploaded_by' => $this->dosen->id,
-            'title'       => 'Materi Link Test',
-            'type'        => 'link',
-            'file_path'   => null,
+            'title' => 'Materi Link Test',
+            'type' => 'link',
+            'file_path' => null,
             'external_url' => 'https://example.com/slide',
         ]);
 
@@ -106,9 +109,9 @@ class FileDeletionCascadeTest extends TestCase
     public function test_submission_deletion_removes_physical_file(): void
     {
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
-            'status'     => 'published',
+            'status' => 'published',
         ]);
 
         $filePath = "submissions/{$assignment->id}/tugas_mhs.pdf";
@@ -116,11 +119,11 @@ class FileDeletionCascadeTest extends TestCase
 
         $submission = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswa1->id,
-            'file_path'     => $filePath,
+            'user_id' => $this->mahasiswa1->id,
+            'file_path' => $filePath,
             'original_name' => 'tugas_mhs.pdf',
-            'file_size'     => 2048,
-            'submitted_at'  => now(),
+            'file_size' => 2048,
+            'submitted_at' => now(),
         ]);
 
         Storage::disk('local')->assertExists($filePath);
@@ -140,9 +143,9 @@ class FileDeletionCascadeTest extends TestCase
     public function test_assignment_cascade_deletion_removes_all_submission_files(): void
     {
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
-            'status'     => 'published',
+            'status' => 'published',
         ]);
 
         // Mahasiswa 1 mengumpulkan tugas
@@ -151,11 +154,11 @@ class FileDeletionCascadeTest extends TestCase
 
         $sub1 = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswa1->id,
-            'file_path'     => $filePath1,
+            'user_id' => $this->mahasiswa1->id,
+            'file_path' => $filePath1,
             'original_name' => 'tugas_mhs1.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
+            'file_size' => 1024,
+            'submitted_at' => now(),
         ]);
 
         // Mahasiswa 2 mengumpulkan tugas
@@ -164,11 +167,11 @@ class FileDeletionCascadeTest extends TestCase
 
         $sub2 = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswa2->id,
-            'file_path'     => $filePath2,
+            'user_id' => $this->mahasiswa2->id,
+            'file_path' => $filePath2,
             'original_name' => 'tugas_mhs2.pdf',
-            'file_size'     => 2048,
-            'submitted_at'  => now(),
+            'file_size' => 2048,
+            'submitted_at' => now(),
         ]);
 
         // Pastikan kedua berkas ada
@@ -196,25 +199,25 @@ class FileDeletionCascadeTest extends TestCase
     public function test_course_cascade_deletion_removes_all_material_and_submission_files(): void
     {
         // --- Materi kuliah ---
-        $materialPath = 'materials/courses/' . $this->course->id . '/slide_kuliah.pptx';
+        $materialPath = 'materials/courses/'.$this->course->id.'/slide_kuliah.pptx';
         Storage::disk('local')->put($materialPath, 'konten slide pptx');
 
         $material = Material::factory()->create([
-            'course_id'     => $this->course->id,
-            'uploaded_by'   => $this->dosen->id,
-            'title'         => 'Slide Kuliah Pertemuan 1',
-            'type'          => 'file',
-            'file_path'     => $materialPath,
+            'course_id' => $this->course->id,
+            'uploaded_by' => $this->dosen->id,
+            'title' => 'Slide Kuliah Pertemuan 1',
+            'type' => 'file',
+            'file_path' => $materialPath,
             'original_name' => 'slide_kuliah.pptx',
-            'file_size'     => 5120,
-            'mime_type'     => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            'file_size' => 5120,
+            'mime_type' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
         ]);
 
         // --- Tugas + Submission ---
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
-            'status'     => 'published',
+            'status' => 'published',
         ]);
 
         $subPath = "submissions/{$assignment->id}/tugas_cascade.pdf";
@@ -222,11 +225,11 @@ class FileDeletionCascadeTest extends TestCase
 
         $submission = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswa1->id,
-            'file_path'     => $subPath,
+            'user_id' => $this->mahasiswa1->id,
+            'file_path' => $subPath,
             'original_name' => 'tugas_cascade.pdf',
-            'file_size'     => 3072,
-            'submitted_at'  => now(),
+            'file_size' => 3072,
+            'submitted_at' => now(),
         ]);
 
         // Pastikan semua berkas ada sebelum dihapus
@@ -254,9 +257,9 @@ class FileDeletionCascadeTest extends TestCase
     public function test_dosen_destroy_assignment_via_web_cleans_submission_files(): void
     {
         $assignment = Assignment::factory()->create([
-            'course_id'  => $this->course->id,
+            'course_id' => $this->course->id,
             'created_by' => $this->dosen->id,
-            'status'     => 'published',
+            'status' => 'published',
         ]);
 
         $filePath = "submissions/{$assignment->id}/tugas_web_test.pdf";
@@ -264,11 +267,11 @@ class FileDeletionCascadeTest extends TestCase
 
         Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswa1->id,
-            'file_path'     => $filePath,
+            'user_id' => $this->mahasiswa1->id,
+            'file_path' => $filePath,
             'original_name' => 'tugas_web_test.pdf',
-            'file_size'     => 1024,
-            'submitted_at'  => now(),
+            'file_size' => 1024,
+            'submitted_at' => now(),
         ]);
 
         Storage::disk('local')->assertExists($filePath);

@@ -32,7 +32,7 @@
                     <div style="display: flex; gap: 1rem; font-size: 0.85rem; color: var(--text-muted, #94a3b8); margin-top: 0.5rem; flex-wrap: wrap;">
                         <span>👤 Mahasiswa: <strong style="color: var(--text-main);">{{ $submission->student->name ?? 'Mahasiswa' }} ({{ $submission->student->email ?? '-' }})</strong></span>
                         <span>•</span>
-                        <span>⏰ Deadline: <strong style="color: #f87171;">{{ $submission->assignment->due_at->format('d M Y, H:i') }} WITA</strong></span>
+                        <span>⏰ Tenggat Waktu: <strong style="color: #f87171;">{{ $submission->assignment->due_at->format('d M Y, H:i') }} WITA</strong></span>
                         <span>•</span>
                         <span>🎯 Skor Maks: <strong>{{ $submission->assignment->max_score }}</strong></span>
                     </div>
@@ -58,7 +58,7 @@
                     <div>
                         <div style="color: var(--text-muted, #94a3b8); margin-bottom: 0.25rem;">Waktu Pengumpulan:</div>
                         <div style="font-weight: 700; color: var(--text-main);">
-                            {{ $submission->submitted_at ? $submission->submitted_at->format('d F Y, H:i:s') . ' WITA' : '-' }}
+                            {{ $submission->submitted_at ? $submission->submitted_at->format('d M Y, H:i') . ' WITA' : '-' }}
                         </div>
                     </div>
                     <div>
@@ -66,7 +66,7 @@
                         <div>
                             @if($submission->is_late)
                                 <span style="font-weight: 700; color: #f87171; background: rgba(248, 113, 113, 0.15); padding: 0.2rem 0.5rem; border-radius: 0.25rem;">
-                                    ⚠️ Terlambat Melewati Deadline
+                                    ⚠️ Terlambat Melewati Tenggat Waktu
                                 </span>
                             @else
                                 <span style="font-weight: 700; color: #10b981; background: rgba(16, 185, 129, 0.15); padding: 0.2rem 0.5rem; border-radius: 0.25rem;">

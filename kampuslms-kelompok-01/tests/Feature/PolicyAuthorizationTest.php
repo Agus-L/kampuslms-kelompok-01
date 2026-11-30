@@ -9,7 +9,6 @@ use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
 class PolicyAuthorizationTest extends TestCase
@@ -17,11 +16,17 @@ class PolicyAuthorizationTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $dosen1;
+
     private User $dosen2;
+
     private User $mhs1;
+
     private User $mhs2;
+
     private Course $course1;
+
     private Course $course2;
 
     protected function setUp(): void

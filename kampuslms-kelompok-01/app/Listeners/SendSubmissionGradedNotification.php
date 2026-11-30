@@ -15,7 +15,7 @@ use Throwable;
  * melibatkan handshake SMTP (1–3 detik). Dengan queue, tombol "Simpan Nilai"
  * di sisi dosen langsung merespons tanpa risiko timeout jika SMTP lambat.
  *
- * @see \App\Events\SubmissionGraded
+ * @see SubmissionGraded
  */
 class SendSubmissionGradedNotification implements ShouldQueue
 {
@@ -56,10 +56,10 @@ class SendSubmissionGradedNotification implements ShouldQueue
     public function failed(SubmissionGraded $event, Throwable $exception): void
     {
         Log::error('SendSubmissionGradedNotification gagal setelah semua retry.', [
-            'grade_id'      => $event->grade->id,
+            'grade_id' => $event->grade->id,
             'submission_id' => $event->grade->submission_id,
-            'student_id'    => $event->grade->submission?->user_id,
-            'error'         => $exception->getMessage(),
+            'student_id' => $event->grade->submission?->user_id,
+            'error' => $exception->getMessage(),
         ]);
     }
 }

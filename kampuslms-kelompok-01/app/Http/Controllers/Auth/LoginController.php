@@ -26,11 +26,11 @@ class LoginController extends Controller
     public function login(Request $request)
     {
         $validated = $request->validate([
-            'login'    => 'required|string',
+            'login' => 'required|string',
             'password' => 'required|string',
             'remember' => 'nullable|boolean',
         ], [
-            'login.required'    => 'Email atau NIM / NIP wajib diisi.',
+            'login.required' => 'Email atau NIM / NIP wajib diisi.',
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
@@ -38,7 +38,7 @@ class LoginController extends Controller
         $field = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'nim_nip';
 
         $credentials = [
-            $field     => $loginInput,
+            $field => $loginInput,
             'password' => $validated['password'],
         ];
 
@@ -49,7 +49,7 @@ class LoginController extends Controller
             $user = Auth::user();
 
             return redirect()->intended(route('dashboard'))
-                ->with('success', 'Selamat datang kembali, ' . $user->name . ' (' . ucfirst($user->role) . ')!');
+                ->with('success', 'Selamat datang kembali, '.$user->name.' ('.ucfirst($user->role).')!');
         }
 
         return back()

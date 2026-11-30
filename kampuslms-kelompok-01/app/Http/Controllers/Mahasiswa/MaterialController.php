@@ -76,11 +76,11 @@ class MaterialController extends Controller
         Gate::authorize('download', $material);
 
         // Pastikan materi bertipe file dan berkas ada di disk
-        if ($material->type !== 'file' || !$material->file_path) {
+        if ($material->type !== 'file' || ! $material->file_path) {
             abort(404, 'Berkas materi tidak tersedia.');
         }
 
-        if (!Storage::disk('local')->exists($material->file_path)) {
+        if (! Storage::disk('local')->exists($material->file_path)) {
             abort(404, 'Berkas tidak ditemukan di server.');
         }
 

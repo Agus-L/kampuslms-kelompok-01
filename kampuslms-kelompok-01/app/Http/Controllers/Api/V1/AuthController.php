@@ -26,7 +26,7 @@ class AuthController extends Controller
     public function login(Request $request): JsonResponse
     {
         $request->validate([
-            'email'    => ['required', 'email'],
+            'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
@@ -42,14 +42,14 @@ class AuthController extends Controller
 
         return response()->json([
             'data' => [
-                'token'      => $token,
+                'token' => $token,
                 'token_type' => 'Bearer',
 
                 // MODEL MENTAH
                 // 'user'       => $user,
 
                 //  AMAN boskyu
-                'user'       => new UserResource($user),
+                'user' => new UserResource($user),
             ],
         ]);
     }

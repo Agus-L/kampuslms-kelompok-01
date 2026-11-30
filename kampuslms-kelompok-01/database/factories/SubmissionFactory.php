@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Submission>
+ * @extends Factory<Submission>
  */
 class SubmissionFactory extends Factory
 {
@@ -24,8 +24,8 @@ class SubmissionFactory extends Factory
         return [
             'assignment_id' => Assignment::factory(),
             'user_id' => User::factory()->mahasiswa(),
-            'file_path' => 'submissions/' . fake()->uuid() . '.pdf',
-            'original_name' => 'Tugas_' . fake()->word() . '.pdf',
+            'file_path' => 'submissions/'.fake()->uuid().'.pdf',
+            'original_name' => 'Tugas_'.fake()->word().'.pdf',
             'file_size' => fake()->numberBetween(50_000, 5_000_000),
             'note' => fake()->optional(0.6)->sentence(),
             'submitted_at' => now(), // akan di-override di seeder

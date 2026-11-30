@@ -29,10 +29,10 @@ class DemoAccountSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@kampuslms.test'],
             [
-                'name'              => 'Admin KampusLMS',
-                'password'          => Hash::make($password),
-                'role'              => 'admin',
-                'nim_nip'           => 'ADM000001',
+                'name' => 'Admin KampusLMS',
+                'password' => Hash::make($password),
+                'role' => 'admin',
+                'nim_nip' => 'ADM000001',
                 'email_verified_at' => now(),
             ]
         );
@@ -40,10 +40,10 @@ class DemoAccountSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'dosen@kampuslms.test'],
             [
-                'name'              => 'Dr. Budi Santoso',
-                'password'          => Hash::make($password),
-                'role'              => 'dosen',
-                'nim_nip'           => '1980010001',
+                'name' => 'Dr. Budi Santoso',
+                'password' => Hash::make($password),
+                'role' => 'dosen',
+                'nim_nip' => '1980010001',
                 'email_verified_at' => now(),
             ]
         );
@@ -51,10 +51,10 @@ class DemoAccountSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'mahasiswa@kampuslms.test'],
             [
-                'name'              => 'Andi Pratama',
-                'password'          => Hash::make($password),
-                'role'              => 'mahasiswa',
-                'nim_nip'           => '2401010001',
+                'name' => 'Andi Pratama',
+                'password' => Hash::make($password),
+                'role' => 'mahasiswa',
+                'nim_nip' => '2401010001',
                 'email_verified_at' => now(),
             ]
         );

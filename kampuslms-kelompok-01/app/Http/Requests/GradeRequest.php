@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class GradeRequest extends FormRequest
@@ -18,7 +19,7 @@ class GradeRequest extends FormRequest
     /**
      * Aturan validasi untuk pemberian dan pembaruan nilai tugas.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -26,7 +27,7 @@ class GradeRequest extends FormRequest
         $maxScore = $submission?->assignment?->max_score ?? 100;
 
         return [
-            'score'    => ['required', 'integer', 'min:0', "max:{$maxScore}"],
+            'score' => ['required', 'integer', 'min:0', "max:{$maxScore}"],
             'feedback' => ['nullable', 'string', 'max:2000'],
         ];
     }
@@ -40,10 +41,10 @@ class GradeRequest extends FormRequest
     {
         return [
             'score.required' => 'Nilai wajib diisi.',
-            'score.integer'  => 'Nilai harus berupa bilangan bulat utuh (tidak boleh desimal, menggunakan tanda titik atau koma).',
-            'score.min'      => 'Nilai minimal adalah 0.',
-            'score.max'      => 'Nilai tidak boleh melebihi skor maksimal tugas.',
-            'feedback.max'   => 'Umpan balik (feedback) maksimal 2000 karakter.',
+            'score.integer' => 'Nilai harus berupa bilangan bulat utuh (tidak boleh desimal, menggunakan tanda titik atau koma).',
+            'score.min' => 'Nilai minimal adalah 0.',
+            'score.max' => 'Nilai tidak boleh melebihi skor maksimal tugas.',
+            'feedback.max' => 'Umpan balik (feedback) maksimal 2000 karakter.',
         ];
     }
 }

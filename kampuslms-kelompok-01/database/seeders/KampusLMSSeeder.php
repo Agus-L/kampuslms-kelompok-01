@@ -18,7 +18,8 @@ use Illuminate\Support\Str;
 if (! function_exists('fake')) {
     function fake()
     {
-        return new class {
+        return new class
+        {
             public function numberBetween($min = 0, $max = 2147483647): int
             {
                 return mt_rand($min, $max);
@@ -36,7 +37,7 @@ if (! function_exists('fake')) {
 
             public function slug(): string
             {
-                return 'konten-' . mt_rand(1000, 9999);
+                return 'konten-'.mt_rand(1000, 9999);
             }
 
             public function boolean($chanceOfTrue = 50): bool
@@ -48,6 +49,7 @@ if (! function_exists('fake')) {
             {
                 $decimals = $nbMaxDecimals ?? 2;
                 $val = $min + (mt_rand() / mt_getrandmax()) * ($max - $min);
+
                 return round($val, $decimals);
             }
         };
@@ -105,10 +107,10 @@ class KampusLMSSeeder extends Seeder
         $admin = User::updateOrCreate(
             ['email' => 'admin@kampuslms.test'],
             [
-                'name'              => 'Admin KampusLMS',
-                'password'          => Hash::make('password'),
-                'role'              => 'admin',
-                'nim_nip'           => 'ADM000001',
+                'name' => 'Admin KampusLMS',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+                'nim_nip' => 'ADM000001',
                 'email_verified_at' => now(),
             ]
         );
@@ -117,10 +119,10 @@ class KampusLMSSeeder extends Seeder
         $dosenDemo = User::updateOrCreate(
             ['email' => 'dosen@kampuslms.test'],
             [
-                'name'              => 'Dr. Budi Santoso',
-                'password'          => Hash::make('password'),
-                'role'              => 'dosen',
-                'nim_nip'           => '1980010001',
+                'name' => 'Dr. Budi Santoso',
+                'password' => Hash::make('password'),
+                'role' => 'dosen',
+                'nim_nip' => '1980010001',
                 'email_verified_at' => now(),
             ]
         );
@@ -129,10 +131,10 @@ class KampusLMSSeeder extends Seeder
         $dosen2 = User::updateOrCreate(
             ['email' => 'dosen2@kampuslms.test'],
             [
-                'name'              => 'Prof. Siti Rahayu',
-                'password'          => Hash::make('password'),
-                'role'              => 'dosen',
-                'nim_nip'           => '1975020002',
+                'name' => 'Prof. Siti Rahayu',
+                'password' => Hash::make('password'),
+                'role' => 'dosen',
+                'nim_nip' => '1975020002',
                 'email_verified_at' => now(),
             ]
         );
@@ -140,10 +142,10 @@ class KampusLMSSeeder extends Seeder
         $dosen3 = User::updateOrCreate(
             ['email' => 'dosen3@kampuslms.test'],
             [
-                'name'              => 'Dr. Ahmad Dahlan',
-                'password'          => Hash::make('password'),
-                'role'              => 'dosen',
-                'nim_nip'           => '1985030003',
+                'name' => 'Dr. Ahmad Dahlan',
+                'password' => Hash::make('password'),
+                'role' => 'dosen',
+                'nim_nip' => '1985030003',
                 'email_verified_at' => now(),
             ]
         );
@@ -154,10 +156,10 @@ class KampusLMSSeeder extends Seeder
         $mhsDemo = User::updateOrCreate(
             ['email' => 'mahasiswa@kampuslms.test'],
             [
-                'name'              => 'Andi Pratama',
-                'password'          => Hash::make('password'),
-                'role'              => 'mahasiswa',
-                'nim_nip'           => '2401010001',
+                'name' => 'Andi Pratama',
+                'password' => Hash::make('password'),
+                'role' => 'mahasiswa',
+                'nim_nip' => '2401010001',
                 'email_verified_at' => now(),
             ]
         );
@@ -167,12 +169,12 @@ class KampusLMSSeeder extends Seeder
 
         for ($i = 1; $i < count($this->namaMahasiswa); $i++) {
             $mhs = User::updateOrCreate(
-                ['email' => 'mahasiswa' . ($i + 1) . '@kampuslms.test'],
+                ['email' => 'mahasiswa'.($i + 1).'@kampuslms.test'],
                 [
-                    'name'              => $this->namaMahasiswa[$i],
-                    'password'          => Hash::make('password'),
-                    'role'              => 'mahasiswa',
-                    'nim_nip'           => '240101' . str_pad($i + 1, 4, '0', STR_PAD_LEFT),
+                    'name' => $this->namaMahasiswa[$i],
+                    'password' => Hash::make('password'),
+                    'role' => 'mahasiswa',
+                    'nim_nip' => '240101'.str_pad($i + 1, 4, '0', STR_PAD_LEFT),
                     'email_verified_at' => now(),
                 ]
             );
@@ -190,18 +192,18 @@ class KampusLMSSeeder extends Seeder
             $lecturerId = match (true) {
                 $idx < 2 => $dosenDemo->id,
                 $idx < 4 => $dosen2->id,
-                default  => $dosen3->id,
+                default => $dosen3->id,
             };
 
             $course = Course::updateOrCreate(
                 ['code' => $mk['code']],
                 [
-                    'name'        => $mk['name'],
-                    'description' => 'Mata kuliah ' . $mk['name'] . ' membahas konsep dasar hingga lanjutan. '
-                                   . 'Mahasiswa diharapkan mampu memahami teori dan mengaplikasikannya dalam proyek nyata.',
-                    'sks'         => $mk['sks'],
+                    'name' => $mk['name'],
+                    'description' => 'Mata kuliah '.$mk['name'].' membahas konsep dasar hingga lanjutan. '
+                                   .'Mahasiswa diharapkan mampu memahami teori dan mengaplikasikannya dalam proyek nyata.',
+                    'sks' => $mk['sks'],
                     'lecturer_id' => $lecturerId,
-                    'status'      => 'active',
+                    'status' => 'active',
                 ]
             );
 
@@ -257,19 +259,19 @@ class KampusLMSSeeder extends Seeder
 
             for ($m = 0; $m < $materialsCount; $m++) {
                 $type = fake()->randomElement(['file', 'link']);
-                $title = $materialTitles[array_rand($materialTitles)] . ' - ' . $course->name;
+                $title = $materialTitles[array_rand($materialTitles)].' - '.$course->name;
 
                 Material::updateOrCreate(
                     ['course_id' => $course->id, 'title' => $title],
                     [
-                        'uploaded_by'   => $course->lecturer_id,
-                        'description'   => 'Materi untuk mata kuliah ' . $course->name . '.',
-                        'type'          => $type,
-                        'file_path'     => $type === 'file' ? 'materials/' . fake()->uuid() . '.pdf' : null,
-                        'original_name' => $type === 'file' ? str_replace(' ', '_', $title) . '.pdf' : null,
-                        'file_size'     => $type === 'file' ? fake()->numberBetween(100_000, 10_000_000) : null,
-                        'mime_type'     => $type === 'file' ? 'application/pdf' : null,
-                        'external_url'  => $type === 'link' ? 'https://example.com/' . fake()->slug() : null,
+                        'uploaded_by' => $course->lecturer_id,
+                        'description' => 'Materi untuk mata kuliah '.$course->name.'.',
+                        'type' => $type,
+                        'file_path' => $type === 'file' ? 'materials/'.fake()->uuid().'.pdf' : null,
+                        'original_name' => $type === 'file' ? str_replace(' ', '_', $title).'.pdf' : null,
+                        'file_size' => $type === 'file' ? fake()->numberBetween(100_000, 10_000_000) : null,
+                        'mime_type' => $type === 'file' ? 'application/pdf' : null,
+                        'external_url' => $type === 'link' ? 'https://example.com/'.fake()->slug() : null,
                     ]
                 );
             }
@@ -289,11 +291,11 @@ class KampusLMSSeeder extends Seeder
         ];
 
         $topikTugas = [
-            'Algoritma dan Pemrograman'     => ['Implementasi Sorting', 'Program Kalkulator CLI', 'Rekursi dan Iterasi'],
-            'Struktur Data'                 => ['Implementasi Stack & Queue', 'Pohon Biner', 'Graph Traversal'],
-            'Basis Data'                    => ['Desain ERD Toko Online', 'Query SQL Lanjutan', 'Normalisasi Database'],
-            'Pemrograman Web'               => ['Landing Page HTML/CSS', 'CRUD dengan Laravel', 'REST API Design'],
-            'Rekayasa Perangkat Lunak'      => ['Dokumen SRS', 'Use Case Diagram', 'Testing & QA Plan'],
+            'Algoritma dan Pemrograman' => ['Implementasi Sorting', 'Program Kalkulator CLI', 'Rekursi dan Iterasi'],
+            'Struktur Data' => ['Implementasi Stack & Queue', 'Pohon Biner', 'Graph Traversal'],
+            'Basis Data' => ['Desain ERD Toko Online', 'Query SQL Lanjutan', 'Normalisasi Database'],
+            'Pemrograman Web' => ['Landing Page HTML/CSS', 'CRUD dengan Laravel', 'REST API Design'],
+            'Rekayasa Perangkat Lunak' => ['Dokumen SRS', 'Use Case Diagram', 'Testing & QA Plan'],
         ];
 
         foreach ($courses as $course) {
@@ -301,31 +303,31 @@ class KampusLMSSeeder extends Seeder
 
             foreach ($assignmentTemplates as $tIdx => [$prefix, $type]) {
                 $dueAt = match ($type) {
-                    'past'   => now()->subDays(fake()->numberBetween(5, 30)),
+                    'past' => now()->subDays(fake()->numberBetween(5, 30)),
                     'active' => now()->addDays(fake()->numberBetween(3, 21)),
-                    'draft'  => now()->addDays(fake()->numberBetween(21, 60)),
+                    'draft' => now()->addDays(fake()->numberBetween(21, 60)),
                 };
 
                 $assignment = Assignment::updateOrCreate(
-                    ['course_id' => $course->id, 'title' => $prefix . $topik[$tIdx]],
+                    ['course_id' => $course->id, 'title' => $prefix.$topik[$tIdx]],
                     [
-                        'created_by'   => $course->lecturer_id,
+                        'created_by' => $course->lecturer_id,
                         'instructions' => 'Kerjakan tugas berikut dengan ketentuan:\n\n'
-                                        . '1. ' . fake('id_ID')->sentence() . '\n'
-                                        . '2. ' . fake('id_ID')->sentence() . '\n'
-                                        . '3. Kumpulkan dalam format PDF sebelum deadline.\n\n'
-                                        . 'Selamat mengerjakan!',
-                        'due_at'       => $dueAt,
-                        'max_score'    => 100,
-                        'allow_late'   => $type !== 'draft',
-                        'status'       => $type === 'draft' ? 'draft' : 'published',
+                                        .'1. '.fake('id_ID')->sentence().'\n'
+                                        .'2. '.fake('id_ID')->sentence().'\n'
+                                        .'3. Kumpulkan dalam format PDF sebelum deadline.\n\n'
+                                        .'Selamat mengerjakan!',
+                        'due_at' => $dueAt,
+                        'max_score' => 100,
+                        'allow_late' => $type !== 'draft',
+                        'status' => $type === 'draft' ? 'draft' : 'published',
                     ]
                 );
 
                 $allAssignments->push([
                     'assignment' => $assignment,
-                    'course'     => $course,
-                    'type'       => $type,
+                    'course' => $course,
+                    'type' => $type,
                 ]);
             }
         }
@@ -351,16 +353,16 @@ class KampusLMSSeeder extends Seeder
             // Tentukan berapa mahasiswa yang submit
             // Past: 80-100% submit, Active: 40-70% submit
             $submitPercentage = match ($type) {
-                'past'   => fake()->numberBetween(80, 100) / 100,
+                'past' => fake()->numberBetween(80, 100) / 100,
                 'active' => fake()->numberBetween(40, 70) / 100,
-                default  => 0,
+                default => 0,
             };
 
             $howManySubmit = (int) ceil($enrolledStudentIds->count() * $submitPercentage);
             $submittingStudents = $enrolledStudentIds->shuffle()->take($howManySubmit);
 
             // Pastikan mahasiswa demo selalu submit di tugas past
-            if ($type === 'past' && !$submittingStudents->contains($mhsDemo->id)
+            if ($type === 'past' && ! $submittingStudents->contains($mhsDemo->id)
                 && $enrolledStudentIds->contains($mhsDemo->id)) {
                 $submittingStudents->push($mhsDemo->id);
             }
@@ -374,6 +376,7 @@ class KampusLMSSeeder extends Seeder
                 if ($existing) {
                     $allSubmissions->push($existing);
                     $totalSubmissions++;
+
                     continue;
                 }
 
@@ -396,13 +399,13 @@ class KampusLMSSeeder extends Seeder
 
                 $submission = Submission::create([
                     'assignment_id' => $assignment->id,
-                    'user_id'       => $studentId,
-                    'file_path'     => 'submissions/' . fake()->uuid() . '.pdf',
-                    'original_name' => 'Tugas_' . str_replace(' ', '_', $assignment->title) . '_' . $studentId . '.pdf',
-                    'file_size'     => fake()->numberBetween(50_000, 5_000_000),
-                    'note'          => fake('id_ID')->optional(0.5)->sentence(),
-                    'submitted_at'  => $submittedAt,
-                    'is_late'       => $isLate,
+                    'user_id' => $studentId,
+                    'file_path' => 'submissions/'.fake()->uuid().'.pdf',
+                    'original_name' => 'Tugas_'.str_replace(' ', '_', $assignment->title).'_'.$studentId.'.pdf',
+                    'file_size' => fake()->numberBetween(50_000, 5_000_000),
+                    'note' => fake('id_ID')->optional(0.5)->sentence(),
+                    'submitted_at' => $submittedAt,
+                    'is_late' => $isLate,
                 ]);
 
                 $allSubmissions->push($submission);
@@ -415,7 +418,9 @@ class KampusLMSSeeder extends Seeder
             $activeAssignments = $allAssignments->filter(fn ($a) => $a['type'] === 'active');
 
             foreach ($activeAssignments as $aData) {
-                if ($totalSubmissions >= 110) break;
+                if ($totalSubmissions >= 110) {
+                    break;
+                }
 
                 $assignment = $aData['assignment'];
                 $course = $aData['course'];
@@ -426,17 +431,19 @@ class KampusLMSSeeder extends Seeder
                 $remainingStudents = $enrolledStudentIds->diff($existingSubmitters);
 
                 foreach ($remainingStudents as $studentId) {
-                    if ($totalSubmissions >= 110) break;
+                    if ($totalSubmissions >= 110) {
+                        break;
+                    }
 
                     $submission = Submission::create([
                         'assignment_id' => $assignment->id,
-                        'user_id'       => $studentId,
-                        'file_path'     => 'submissions/' . fake()->uuid() . '.pdf',
-                        'original_name' => 'Tugas_Extra_' . $studentId . '.pdf',
-                        'file_size'     => fake()->numberBetween(50_000, 5_000_000),
-                        'note'          => fake('id_ID')->optional(0.3)->sentence(),
-                        'submitted_at'  => now()->subHours(fake()->numberBetween(1, 24)),
-                        'is_late'       => false,
+                        'user_id' => $studentId,
+                        'file_path' => 'submissions/'.fake()->uuid().'.pdf',
+                        'original_name' => 'Tugas_Extra_'.$studentId.'.pdf',
+                        'file_size' => fake()->numberBetween(50_000, 5_000_000),
+                        'note' => fake('id_ID')->optional(0.3)->sentence(),
+                        'submitted_at' => now()->subHours(fake()->numberBetween(1, 24)),
+                        'is_late' => false,
                     ]);
 
                     $allSubmissions->push($submission);
@@ -455,30 +462,37 @@ class KampusLMSSeeder extends Seeder
         $gradedCount = 0;
 
         foreach ($submissionsToGrade as $submission) {
-            if ($gradedCount >= $targetGraded) break;
+            if ($gradedCount >= $targetGraded) {
+                break;
+            }
 
             // Cek apakah sudah ada grade (idempoten)
             $existingGrade = Grade::where('submission_id', $submission->id)->first();
             if ($existingGrade) {
                 $gradedCount++;
+
                 continue;
             }
 
             // Ambil dosen pengampu MK dari assignment
             $assignment = Assignment::find($submission->assignment_id);
-            if (!$assignment) continue;
+            if (! $assignment) {
+                continue;
+            }
 
             $course = Course::find($assignment->course_id);
-            if (!$course) continue;
+            if (! $course) {
+                continue;
+            }
 
             $gradedAt = Carbon::parse($submission->submitted_at)
                 ->addDays(fake()->numberBetween(1, 14));
 
             Grade::create([
                 'submission_id' => $submission->id,
-                'graded_by'     => $course->lecturer_id,
-                'score'         => fake()->randomFloat(2, 30, 100),
-                'feedback'      => fake('id_ID')->optional(0.7)->randomElement([
+                'graded_by' => $course->lecturer_id,
+                'score' => fake()->randomFloat(2, 30, 100),
+                'feedback' => fake('id_ID')->optional(0.7)->randomElement([
                     'Bagus sekali! Pertahankan kualitas kerja Anda.',
                     'Cukup baik, namun perlu perbaikan di bagian analisis.',
                     'Perlu lebih teliti dalam mengerjakan soal.',
@@ -490,7 +504,7 @@ class KampusLMSSeeder extends Seeder
                     'Harap perhatikan format penulisan yang diminta.',
                     'Pemahaman konsep dasar sudah baik, terus tingkatkan.',
                 ]),
-                'graded_at'     => $gradedAt,
+                'graded_at' => $gradedAt,
             ]);
 
             $gradedCount++;
@@ -502,12 +516,12 @@ class KampusLMSSeeder extends Seeder
 
         $this->command->info('=== KampusLMS Seeder Summary ===');
         $this->command->info('Admin      : 1');
-        $this->command->info('Dosen      : ' . $semuaDosen->count());
-        $this->command->info('Mahasiswa  : ' . $semuaMahasiswa->count());
-        $this->command->info('Mata Kuliah: ' . $courses->count());
-        $this->command->info('Assignments: ' . $allAssignments->count());
-        $this->command->info('Submissions: ' . $totalSubmissions);
-        $this->command->info('Grades     : ' . $gradedCount);
+        $this->command->info('Dosen      : '.$semuaDosen->count());
+        $this->command->info('Mahasiswa  : '.$semuaMahasiswa->count());
+        $this->command->info('Mata Kuliah: '.$courses->count());
+        $this->command->info('Assignments: '.$allAssignments->count());
+        $this->command->info('Submissions: '.$totalSubmissions);
+        $this->command->info('Grades     : '.$gradedCount);
         $this->command->info('================================');
     }
 }

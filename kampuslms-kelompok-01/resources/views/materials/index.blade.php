@@ -47,13 +47,6 @@
             </a>
         </div>
 
-        {{-- Flash message --}}
-        @if (session('success'))
-            <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; padding: 0.85rem 1.25rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
-                ✓ {{ session('success') }}
-            </div>
-        @endif
-
         {{-- List Materi --}}
         @if ($materials->isEmpty())
             @can('create', [\App\Models\Material::class, $course])
