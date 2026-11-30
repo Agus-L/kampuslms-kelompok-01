@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -26,18 +27,18 @@ class StoreAssignmentRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'course_id'    => 'required|integer|exists:courses,id',
-            'title'        => 'required|string|max:255',
+            'course_id' => 'required|integer|exists:courses,id',
+            'title' => 'required|string|max:255',
             'instructions' => 'required|string',
-            'due_at'       => 'required|date|after:now',
-            'max_score'    => 'sometimes|integer|min:1|max:255',
-            'allow_late'   => 'sometimes|boolean',
-            'status'       => 'sometimes|in:draft,published',
+            'due_at' => 'required|date|after:now',
+            'max_score' => 'sometimes|integer|min:1|max:255',
+            'allow_late' => 'sometimes|boolean',
+            'status' => 'sometimes|in:draft,published',
         ];
     }
 
@@ -49,12 +50,12 @@ class StoreAssignmentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'course_id.required'    => 'Course ID wajib diisi.',
-            'course_id.exists'      => 'Course tidak ditemukan.',
-            'title.required'        => 'Judul tugas wajib diisi.',
+            'course_id.required' => 'Course ID wajib diisi.',
+            'course_id.exists' => 'Course tidak ditemukan.',
+            'title.required' => 'Judul tugas wajib diisi.',
             'instructions.required' => 'Instruksi tugas wajib diisi.',
-            'due_at.required'       => 'Tenggat waktu wajib diisi.',
-            'due_at.after'          => 'Tenggat waktu harus di masa depan.',
+            'due_at.required' => 'Tenggat waktu wajib diisi.',
+            'due_at.after' => 'Tenggat waktu harus di masa depan.',
         ];
     }
 }

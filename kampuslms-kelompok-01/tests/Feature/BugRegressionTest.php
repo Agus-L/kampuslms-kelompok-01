@@ -23,11 +23,17 @@ class BugRegressionTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $dosen;
+
     private User $mahasiswa1;
+
     private User $mahasiswa2;
+
     private Course $course;
+
     private Assignment $assignment;
+
     private Submission $submissionMhs1;
 
     protected function setUp(): void
@@ -61,7 +67,7 @@ class BugRegressionTest extends TestCase
         $this->course = Course::factory()->create([
             'lecturer_id' => $this->dosen->id,
             'status' => 'active',
-            'code' => 'REG' . rand(100, 999),
+            'code' => 'REG'.rand(100, 999),
             'name' => 'Arsitektur Web Terapan',
             'description' => 'Mata kuliah khusus pengujian regresi.',
             'sks' => 3,
@@ -80,7 +86,7 @@ class BugRegressionTest extends TestCase
 
         // 4. File disk palsu untuk pengujian unduhan berkas
         Storage::fake('local');
-        $fakePath = 'submissions/' . $this->assignment->id . '/berkas_mhs1.pdf';
+        $fakePath = 'submissions/'.$this->assignment->id.'/berkas_mhs1.pdf';
         Storage::disk('local')->put($fakePath, 'DUMMY PDF CONTENT FOR REGRESSION TEST');
 
         // Submission milik mahasiswa 1
@@ -119,7 +125,7 @@ class BugRegressionTest extends TestCase
      */
     public function test_bug_2_course_creation_handles_description_safely_without_database_crash(): void
     {
-        $uniqueCode = 'MK' . rand(1000, 9999);
+        $uniqueCode = 'MK'.rand(1000, 9999);
 
         // Pengujian simpan mata kuliah dengan deskripsi kosong
         $response = $this->actingAs($this->admin)->post(route('admin.courses.store'), [
@@ -140,7 +146,7 @@ class BugRegressionTest extends TestCase
 
         // Pengujian validasi input tidak valid: SKS melebihi batas harus dicegat form request (bukan meledak di database)
         $invalidResponse = $this->actingAs($this->admin)->post(route('admin.courses.store'), [
-            'code' => 'INVALID' . rand(10, 99),
+            'code' => 'INVALID'.rand(10, 99),
             'name' => 'Mata Kuliah Cacat',
             'sks' => 99, // Melebihi batas max:6
             'lecturer_id' => $this->dosen->id,

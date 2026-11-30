@@ -20,13 +20,6 @@
             <span class="breadcrumb-current">Rekap Nilai</span>
         </nav>
 
-        {{-- Flash message --}}
-        @if (session('success'))
-            <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; padding: 0.85rem 1.25rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
-                ✓ {{ session('success') }}
-            </div>
-        @endif
-
         {{-- Header --}}
         <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 1rem; padding: 1.75rem; margin-bottom: 1.5rem;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">

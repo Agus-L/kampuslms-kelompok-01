@@ -44,8 +44,8 @@ class GradeController extends Controller
 
         $grade = Grade::firstOrNew(['submission_id' => $submission->id]);
         $grade->graded_by = auth()->id();
-        $grade->score     = $validated['score'];
-        $grade->feedback  = $validated['feedback'] ?? null;
+        $grade->score = $validated['score'];
+        $grade->feedback = $validated['feedback'] ?? null;
         $grade->graded_at = now();
         $grade->save();
 
@@ -68,8 +68,8 @@ class GradeController extends Controller
         $validated = $request->validated();
 
         $grade->graded_by = auth()->id();
-        $grade->score     = $validated['score'];
-        $grade->feedback  = $validated['feedback'] ?? null;
+        $grade->score = $validated['score'];
+        $grade->feedback = $validated['feedback'] ?? null;
         $grade->graded_at = now();
         $grade->save();
 
@@ -110,10 +110,10 @@ class GradeController extends Controller
             ->select(['users.id', 'users.name', 'users.nim_nip', 'users.email'])
             ->with(['submissions' => function ($query) use ($assignments) {
                 $query->select(['submissions.id', 'submissions.assignment_id', 'submissions.user_id'])
-                      ->whereIn('assignment_id', $assignments->pluck('id'))
-                      ->with(['grade' => function ($gQuery) {
-                          $gQuery->select(['grades.id', 'grades.submission_id', 'grades.score']);
-                      }]);
+                    ->whereIn('assignment_id', $assignments->pluck('id'))
+                    ->with(['grade' => function ($gQuery) {
+                        $gQuery->select(['grades.id', 'grades.submission_id', 'grades.score']);
+                    }]);
             }])
             ->orderBy('name', 'asc')
             ->paginate(20)
@@ -122,13 +122,13 @@ class GradeController extends Controller
         // Perbaikan Temuan 3 (review A09): Pindahkan kalkulasi nilai per mahasiswa
         // dari Blade (@php) ke Controller agar tampilan bersih (Separation of Concerns).
         $students->each(function ($student) use ($assignments) {
-            $totalScore  = 0;
+            $totalScore = 0;
             $gradedCount = 0;
 
             foreach ($assignments as $assignment) {
                 $sub = $student->submissions->firstWhere('assignment_id', $assignment->id);
                 if ($sub && $sub->grade) {
-                    $totalScore  += $sub->grade->score;
+                    $totalScore += $sub->grade->score;
                     $gradedCount++;
 
                     // Hitung persentase per tugas dan simpan langsung di objek grade
@@ -139,7 +139,7 @@ class GradeController extends Controller
             }
 
             // Simpan hasil perhitungan sebagai properti dinamis di objek student
-            $student->graded_count  = $gradedCount;
+            $student->graded_count = $gradedCount;
             $student->average_score = $gradedCount > 0 ? round($totalScore / $gradedCount, 2) : null;
         });
 
@@ -150,16 +150,16 @@ class GradeController extends Controller
 
         $aggregate = Grade::whereHas('submission', function ($query) use ($assignmentIds, $allStudentIds) {
             $query->whereIn('assignment_id', $assignmentIds)
-                  ->whereIn('user_id', $allStudentIds);
+                ->whereIn('user_id', $allStudentIds);
         })
-        ->selectRaw('AVG(score) as avg_score, MAX(score) as max_score, MIN(score) as min_score, COUNT(score) as graded_count')
-        ->first();
+            ->selectRaw('AVG(score) as avg_score, MAX(score) as max_score, MIN(score) as min_score, COUNT(score) as graded_count')
+            ->first();
 
         $stats = (object) [
-            'avg'            => ($aggregate && $aggregate->avg_score !== null) ? round((float) $aggregate->avg_score, 2) : null,
-            'max'            => ($aggregate && $aggregate->max_score !== null) ? (float) $aggregate->max_score : null,
-            'min'            => ($aggregate && $aggregate->min_score !== null) ? (float) $aggregate->min_score : null,
-            'graded_count'   => (int) ($aggregate->graded_count ?? 0),
+            'avg' => ($aggregate && $aggregate->avg_score !== null) ? round((float) $aggregate->avg_score, 2) : null,
+            'max' => ($aggregate && $aggregate->max_score !== null) ? (float) $aggregate->max_score : null,
+            'min' => ($aggregate && $aggregate->min_score !== null) ? (float) $aggregate->min_score : null,
+            'graded_count' => (int) ($aggregate->graded_count ?? 0),
             'total_students' => $students->total(),
         ];
 

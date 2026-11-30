@@ -15,9 +15,13 @@ class MaterialUploadDownloadTest extends TestCase
     use RefreshDatabase;
 
     protected User $dosen1;
+
     protected User $dosen2;
+
     protected User $mahasiswa1;
+
     protected User $mahasiswa2;
+
     protected Course $course;
 
     protected function setUp(): void
@@ -34,7 +38,7 @@ class MaterialUploadDownloadTest extends TestCase
 
         $this->course = Course::factory()->create([
             'lecturer_id' => $this->dosen1->id,
-            'status'      => 'active',
+            'status' => 'active',
         ]);
 
         // mahasiswa1 terdaftar di kelas course
@@ -48,10 +52,10 @@ class MaterialUploadDownloadTest extends TestCase
         $response = $this->actingAs($this->dosen1)->post(
             route('dosen.courses.materials.store', $this->course),
             [
-                'title'       => 'Materi Pertemuan 9 - Penyimpanan Berkas Privat',
+                'title' => 'Materi Pertemuan 9 - Penyimpanan Berkas Privat',
                 'description' => 'Panduan implementasi storage lokal privat',
-                'type'        => 'file',
-                'file'        => $file,
+                'type' => 'file',
+                'file' => $file,
             ]
         );
 
@@ -69,7 +73,7 @@ class MaterialUploadDownloadTest extends TestCase
         Storage::disk('public')->assertMissing($material->file_path);
 
         // Verifikasi nama berkas fisik acak dan tersimpan di folder per-course
-        $this->assertStringStartsWith('materials/courses/' . $this->course->id . '/', $material->file_path);
+        $this->assertStringStartsWith('materials/courses/'.$this->course->id.'/', $material->file_path);
         $this->assertStringNotContainsString('modul-minggu-9.pdf', $material->file_path);
     }
 
@@ -81,8 +85,8 @@ class MaterialUploadDownloadTest extends TestCase
             route('dosen.courses.materials.store', $this->course),
             [
                 'title' => 'Materi Gagal Validasi',
-                'type'  => 'file',
-                'file'  => $invalidFile,
+                'type' => 'file',
+                'file' => $invalidFile,
             ]
         );
 
@@ -99,8 +103,8 @@ class MaterialUploadDownloadTest extends TestCase
             route('dosen.courses.materials.store', $this->course),
             [
                 'title' => 'Materi Jumbo',
-                'type'  => 'file',
-                'file'  => $oversizedFile,
+                'type' => 'file',
+                'file' => $oversizedFile,
             ]
         );
 
@@ -113,9 +117,9 @@ class MaterialUploadDownloadTest extends TestCase
         $response = $this->actingAs($this->dosen1)->post(
             route('dosen.courses.materials.store', $this->course),
             [
-                'title'        => 'Slide Presentasi Google Drive',
-                'description'  => 'Tautan slide kuliah online',
-                'type'         => 'link',
+                'title' => 'Slide Presentasi Google Drive',
+                'description' => 'Tautan slide kuliah online',
+                'type' => 'link',
                 'external_url' => 'https://docs.google.com/presentation/d/example',
             ]
         );
@@ -132,18 +136,18 @@ class MaterialUploadDownloadTest extends TestCase
 
     public function test_enrolled_mahasiswa_can_download_material_file(): void
     {
-        $filePath = 'materials/courses/' . $this->course->id . '/test_doc.pdf';
+        $filePath = 'materials/courses/'.$this->course->id.'/test_doc.pdf';
         Storage::disk('local')->put($filePath, 'konten berkas pdf materi');
 
         $material = Material::factory()->create([
-            'course_id'     => $this->course->id,
-            'uploaded_by'   => $this->dosen1->id,
-            'title'         => 'Modul Kuliah 1',
-            'type'          => 'file',
-            'file_path'     => $filePath,
+            'course_id' => $this->course->id,
+            'uploaded_by' => $this->dosen1->id,
+            'title' => 'Modul Kuliah 1',
+            'type' => 'file',
+            'file_path' => $filePath,
             'original_name' => 'modul_kuliah_asli.pdf',
-            'file_size'     => 1024,
-            'mime_type'     => 'application/pdf',
+            'file_size' => 1024,
+            'mime_type' => 'application/pdf',
         ]);
 
         $response = $this->actingAs($this->mahasiswa1)->get(
@@ -156,15 +160,15 @@ class MaterialUploadDownloadTest extends TestCase
 
     public function test_non_enrolled_mahasiswa_cannot_download_material_file(): void
     {
-        $filePath = 'materials/courses/' . $this->course->id . '/secret.pdf';
+        $filePath = 'materials/courses/'.$this->course->id.'/secret.pdf';
         Storage::disk('local')->put($filePath, 'konten rahasia');
 
         $material = Material::factory()->create([
-            'course_id'     => $this->course->id,
-            'uploaded_by'   => $this->dosen1->id,
-            'title'         => 'Materi Terbatas',
-            'type'          => 'file',
-            'file_path'     => $filePath,
+            'course_id' => $this->course->id,
+            'uploaded_by' => $this->dosen1->id,
+            'title' => 'Materi Terbatas',
+            'type' => 'file',
+            'file_path' => $filePath,
             'original_name' => 'secret.pdf',
         ]);
 
@@ -178,15 +182,15 @@ class MaterialUploadDownloadTest extends TestCase
 
     public function test_other_dosen_cannot_download_material_file(): void
     {
-        $filePath = 'materials/courses/' . $this->course->id . '/soal.docx';
+        $filePath = 'materials/courses/'.$this->course->id.'/soal.docx';
         Storage::disk('local')->put($filePath, 'konten docx');
 
         $material = Material::factory()->create([
-            'course_id'     => $this->course->id,
-            'uploaded_by'   => $this->dosen1->id,
-            'title'         => 'Soal Ujian',
-            'type'          => 'file',
-            'file_path'     => $filePath,
+            'course_id' => $this->course->id,
+            'uploaded_by' => $this->dosen1->id,
+            'title' => 'Soal Ujian',
+            'type' => 'file',
+            'file_path' => $filePath,
             'original_name' => 'soal.docx',
         ]);
 
@@ -200,15 +204,15 @@ class MaterialUploadDownloadTest extends TestCase
 
     public function test_dosen_can_replace_file_on_update_and_old_file_is_deleted(): void
     {
-        $oldFilePath = 'materials/courses/' . $this->course->id . '/old_file.pdf';
+        $oldFilePath = 'materials/courses/'.$this->course->id.'/old_file.pdf';
         Storage::disk('local')->put($oldFilePath, 'versi lama');
 
         $material = Material::factory()->create([
-            'course_id'     => $this->course->id,
-            'uploaded_by'   => $this->dosen1->id,
-            'title'         => 'Materi Versi Lama',
-            'type'          => 'file',
-            'file_path'     => $oldFilePath,
+            'course_id' => $this->course->id,
+            'uploaded_by' => $this->dosen1->id,
+            'title' => 'Materi Versi Lama',
+            'type' => 'file',
+            'file_path' => $oldFilePath,
             'original_name' => 'old_file.pdf',
         ]);
 
@@ -220,8 +224,8 @@ class MaterialUploadDownloadTest extends TestCase
             route('dosen.materials.update', $material),
             [
                 'title' => 'Materi Versi Revisi',
-                'type'  => 'file',
-                'file'  => $newFile,
+                'type' => 'file',
+                'file' => $newFile,
             ]
         );
 
@@ -237,15 +241,15 @@ class MaterialUploadDownloadTest extends TestCase
 
     public function test_dosen_destroy_deletes_file_from_storage(): void
     {
-        $filePath = 'materials/courses/' . $this->course->id . '/akan_dihapus.pdf';
+        $filePath = 'materials/courses/'.$this->course->id.'/akan_dihapus.pdf';
         Storage::disk('local')->put($filePath, 'konten sebelum hapus');
 
         $material = Material::factory()->create([
-            'course_id'     => $this->course->id,
-            'uploaded_by'   => $this->dosen1->id,
-            'title'         => 'Materi Dihapus',
-            'type'          => 'file',
-            'file_path'     => $filePath,
+            'course_id' => $this->course->id,
+            'uploaded_by' => $this->dosen1->id,
+            'title' => 'Materi Dihapus',
+            'type' => 'file',
+            'file_path' => $filePath,
             'original_name' => 'akan_dihapus.pdf',
         ]);
 

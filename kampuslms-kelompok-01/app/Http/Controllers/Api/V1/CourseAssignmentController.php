@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\V1\AssignmentResource;
+use App\Http\Resources\V1\AssignmentCollection;
 use App\Models\Course;
 use Illuminate\Http\Request;
 
@@ -58,6 +58,6 @@ class CourseAssignmentController extends Controller
 
         $paginated = $query->paginate(15);
 
-        return new \App\Http\Resources\V1\AssignmentCollection($paginated);
+        return new AssignmentCollection($paginated);
     }
 }

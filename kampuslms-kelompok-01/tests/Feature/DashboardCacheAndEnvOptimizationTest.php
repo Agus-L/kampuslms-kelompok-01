@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Assignment;
 use App\Models\Course;
-use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
 use Database\Seeders\DemoAccountSeeder;
@@ -125,13 +124,13 @@ class DashboardCacheAndEnvOptimizationTest extends TestCase
         Cache::put('admin.dashboard.stats', ['cached' => true], 600);
         $submission = Submission::create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $student->id,
-            'file_path'     => 'submissions/dummy.pdf',
+            'user_id' => $student->id,
+            'file_path' => 'submissions/dummy.pdf',
             'original_name' => 'dummy.pdf',
-            'file_size'     => 1024,
-            'mime_type'     => 'application/pdf',
-            'submitted_at'  => now(),
-            'is_late'       => false,
+            'file_size' => 1024,
+            'mime_type' => 'application/pdf',
+            'submitted_at' => now(),
+            'is_late' => false,
         ]);
         $this->assertFalse(Cache::has('admin.dashboard.stats'), 'Cache harus dibersihkan saat submission dibuat.');
 
@@ -151,8 +150,8 @@ class DashboardCacheAndEnvOptimizationTest extends TestCase
         $violations = [];
 
         foreach ($scanDirs as $dir) {
-            $path = $baseDir . DIRECTORY_SEPARATOR . $dir;
-            if (!is_dir($path)) {
+            $path = $baseDir.DIRECTORY_SEPARATOR.$dir;
+            if (! is_dir($path)) {
                 continue;
             }
 
@@ -165,7 +164,7 @@ class DashboardCacheAndEnvOptimizationTest extends TestCase
                     $content = file_get_contents($file->getRealPath());
                     // Cek pola pemanggilan env(...)
                     if (preg_match('/\benv\s*\(/', $content)) {
-                        $violations[] = str_replace($baseDir . DIRECTORY_SEPARATOR, '', $file->getRealPath());
+                        $violations[] = str_replace($baseDir.DIRECTORY_SEPARATOR, '', $file->getRealPath());
                     }
                 }
             }
@@ -173,7 +172,7 @@ class DashboardCacheAndEnvOptimizationTest extends TestCase
 
         $this->assertEmpty(
             $violations,
-            'Ditemukan fungsi env() dipanggil di luar config/: ' . implode(', ', $violations)
+            'Ditemukan fungsi env() dipanggil di luar config/: '.implode(', ', $violations)
         );
     }
 
@@ -184,7 +183,7 @@ class DashboardCacheAndEnvOptimizationTest extends TestCase
     {
         config(['auth.demo_password' => 'super-secret-test-password']);
 
-        $seeder = new DemoAccountSeeder();
+        $seeder = new DemoAccountSeeder;
         $seeder->run();
 
         $admin = User::where('email', 'admin@kampuslms.test')->first();
@@ -192,4 +191,3 @@ class DashboardCacheAndEnvOptimizationTest extends TestCase
         $this->assertTrue(Hash::check('super-secret-test-password', $admin->password));
     }
 }
-

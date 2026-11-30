@@ -44,8 +44,8 @@ class SubmissionGradeController extends Controller
         $grade = Grade::updateOrCreate(
             ['submission_id' => $submission->id],
             [
-                'score'     => $request->validated('score'),
-                'feedback'  => $request->validated('feedback'),
+                'score' => $request->validated('score'),
+                'feedback' => $request->validated('feedback'),
                 'graded_by' => $user->id,
                 'graded_at' => now(),
             ]

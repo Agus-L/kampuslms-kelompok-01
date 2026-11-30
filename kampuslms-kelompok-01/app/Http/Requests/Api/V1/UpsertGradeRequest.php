@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -22,12 +23,12 @@ class UpsertGradeRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'score'    => 'required|numeric|min:0|max:100',
+            'score' => 'required|numeric|min:0|max:100',
             'feedback' => 'nullable|string',
         ];
     }
@@ -41,9 +42,9 @@ class UpsertGradeRequest extends FormRequest
     {
         return [
             'score.required' => 'Nilai (score) wajib diisi.',
-            'score.numeric'  => 'Nilai harus berupa angka.',
-            'score.min'      => 'Nilai minimal adalah 0.',
-            'score.max'      => 'Nilai maksimal adalah 100.',
+            'score.numeric' => 'Nilai harus berupa angka.',
+            'score.min' => 'Nilai minimal adalah 0.',
+            'score.max' => 'Nilai maksimal adalah 100.',
         ];
     }
 }

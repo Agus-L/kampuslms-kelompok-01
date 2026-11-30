@@ -87,14 +87,14 @@ class Material extends Model
         }
 
         if ($bytes >= 1048576) {
-            return number_format($bytes / 1048576, 1) . ' MB';
+            return number_format($bytes / 1048576, 1).' MB';
         }
 
         if ($bytes >= 1024) {
-            return number_format($bytes / 1024, 1) . ' KB';
+            return number_format($bytes / 1024, 1).' KB';
         }
 
-        return $bytes . ' Bytes';
+        return $bytes.' Bytes';
     }
 
     /* ------------------------------------------------------------------ *
@@ -102,7 +102,7 @@ class Material extends Model
      * ------------------------------------------------------------------ */
 
     /**
-     * Mata kuliah tempat materi ini berada.     
+     * Mata kuliah tempat materi ini berada.
      */
     public function course(): BelongsTo
     {

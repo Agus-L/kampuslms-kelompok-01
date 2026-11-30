@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Assignment>
+ * @extends Factory<Assignment>
  */
 class AssignmentFactory extends Factory
 {
@@ -22,7 +22,7 @@ class AssignmentFactory extends Factory
         return [
             'course_id' => Course::factory(),
             'created_by' => fn (array $attributes) => Course::find($attributes['course_id'])?->lecturer_id ?? User::factory()->dosen(),
-            'title' => 'Tugas ' . fake()->numberBetween(1, 10) . ': ' . fake('id_ID')->sentence(4),
+            'title' => 'Tugas '.fake()->numberBetween(1, 10).': '.fake('id_ID')->sentence(4),
             'instructions' => fake('id_ID')->paragraphs(2, true),
             'due_at' => now()->addDays(fake()->numberBetween(1, 30)),
             'max_score' => 100,

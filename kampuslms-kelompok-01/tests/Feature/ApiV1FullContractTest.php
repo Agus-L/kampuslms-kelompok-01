@@ -14,10 +14,15 @@ class ApiV1FullContractTest extends TestCase
     use RefreshDatabase;
 
     private User $dosen1;
+
     private User $dosen2;
+
     private User $mahasiswa1;
+
     private User $mahasiswa2;
+
     private Course $course1;
+
     private Assignment $assignment1;
 
     protected function setUp(): void
@@ -26,52 +31,52 @@ class ApiV1FullContractTest extends TestCase
 
         // Dosen 1 (Pengampu Course 1)
         $this->dosen1 = User::create([
-            'name'     => 'Dosen Satu',
-            'email'    => 'dosen1_' . uniqid() . '@test.com',
+            'name' => 'Dosen Satu',
+            'email' => 'dosen1_'.uniqid().'@test.com',
             'password' => Hash::make('password123'),
-            'nim_nip'  => 'DSN' . rand(1000, 9999),
+            'nim_nip' => 'DSN'.rand(1000, 9999),
         ]);
         $this->dosen1->role = 'dosen';
         $this->dosen1->save();
 
         // Dosen 2 (Pengampu Lain)
         $this->dosen2 = User::create([
-            'name'     => 'Dosen Dua',
-            'email'    => 'dosen2_' . uniqid() . '@test.com',
+            'name' => 'Dosen Dua',
+            'email' => 'dosen2_'.uniqid().'@test.com',
             'password' => Hash::make('password123'),
-            'nim_nip'  => 'DSN' . rand(1000, 9999),
+            'nim_nip' => 'DSN'.rand(1000, 9999),
         ]);
         $this->dosen2->role = 'dosen';
         $this->dosen2->save();
 
         // Mahasiswa 1 (Terdaftar di Course 1)
         $this->mahasiswa1 = User::create([
-            'name'     => 'Mahasiswa Terdaftar',
-            'email'    => 'mhs1_' . uniqid() . '@test.com',
+            'name' => 'Mahasiswa Terdaftar',
+            'email' => 'mhs1_'.uniqid().'@test.com',
             'password' => Hash::make('password123'),
-            'nim_nip'  => 'MHS' . rand(1000, 9999),
+            'nim_nip' => 'MHS'.rand(1000, 9999),
         ]);
         $this->mahasiswa1->role = 'mahasiswa';
         $this->mahasiswa1->save();
 
         // Mahasiswa 2 (Tidak terdaftar)
         $this->mahasiswa2 = User::create([
-            'name'     => 'Mahasiswa Luar',
-            'email'    => 'mhs2_' . uniqid() . '@test.com',
+            'name' => 'Mahasiswa Luar',
+            'email' => 'mhs2_'.uniqid().'@test.com',
             'password' => Hash::make('password123'),
-            'nim_nip'  => 'MHS' . rand(1000, 9999),
+            'nim_nip' => 'MHS'.rand(1000, 9999),
         ]);
         $this->mahasiswa2->role = 'mahasiswa';
         $this->mahasiswa2->save();
 
         // Course 1
         $this->course1 = Course::create([
-            'code'        => 'CS' . rand(100, 999),
-            'name'        => 'Pemrograman Web Lanjut',
+            'code' => 'CS'.rand(100, 999),
+            'name' => 'Pemrograman Web Lanjut',
             'description' => 'Mata kuliah web',
-            'sks'         => 3,
+            'sks' => 3,
             'lecturer_id' => $this->dosen1->id,
-            'status'      => 'active',
+            'status' => 'active',
         ]);
 
         // Enroll Mahasiswa 1 ke Course 1
@@ -81,14 +86,14 @@ class ApiV1FullContractTest extends TestCase
 
         // Assignment 1
         $this->assignment1 = Assignment::forceCreate([
-            'course_id'    => $this->course1->id,
-            'created_by'   => $this->dosen1->id,
-            'title'        => 'Tugas 1: RESTful API',
+            'course_id' => $this->course1->id,
+            'created_by' => $this->dosen1->id,
+            'title' => 'Tugas 1: RESTful API',
             'instructions' => 'Buat API sesuai kontrak',
-            'due_at'       => now()->addDays(7),
-            'max_score'    => 100,
-            'allow_late'   => true,
-            'status'       => 'published',
+            'due_at' => now()->addDays(7),
+            'max_score' => 100,
+            'allow_late' => true,
+            'status' => 'published',
         ]);
     }
 
@@ -96,7 +101,7 @@ class ApiV1FullContractTest extends TestCase
     {
         // 1. Login Sukses
         $loginRes = $this->postJson('/api/v1/auth/login', [
-            'email'    => $this->dosen1->email,
+            'email' => $this->dosen1->email,
             'password' => 'password123',
         ]);
 
@@ -116,9 +121,9 @@ class ApiV1FullContractTest extends TestCase
         $meRes->assertStatus(200);
         $meRes->assertJson([
             'data' => [
-                'id'    => $this->dosen1->id,
+                'id' => $this->dosen1->id,
                 'email' => $this->dosen1->email,
-                'role'  => 'dosen',
+                'role' => 'dosen',
             ],
         ]);
 
@@ -183,13 +188,13 @@ class ApiV1FullContractTest extends TestCase
 
         // 2. Dosen 1 membuat tugas baru -> 201
         $storeRes = $this->actingAs($this->dosen1, 'sanctum')->postJson('/api/v1/assignments', [
-            'course_id'    => $this->course1->id,
-            'title'        => 'Tugas 2: Vue JS',
+            'course_id' => $this->course1->id,
+            'title' => 'Tugas 2: Vue JS',
             'instructions' => 'Buat komponen Vue',
-            'due_at'       => now()->addDays(10)->format('Y-m-d H:i:s'),
-            'max_score'    => 100,
-            'allow_late'   => false,
-            'status'       => 'published',
+            'due_at' => now()->addDays(10)->format('Y-m-d H:i:s'),
+            'max_score' => 100,
+            'allow_late' => false,
+            'status' => 'published',
         ]);
         $storeRes->assertStatus(201);
         $newAssignmentId = $storeRes->json('data.id');

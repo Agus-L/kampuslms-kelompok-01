@@ -31,13 +31,11 @@ class CourseController extends Controller
         $courses = $request->user()->courses()
             ->with('lecturer')
             ->withCount(['materials', 'assignments' => fn ($q) => $q->where('status', 'published')])
-            ->when($request->filled('q'), fn ($query) =>
-                $query->where(function ($q) use ($request) {
-                    $q->where('name', 'like', '%' . $request->q . '%')
-                      ->orWhere('code', 'like', '%' . $request->q . '%');
-                }))
-            ->when($request->filled('status'), fn ($query) =>
-                $query->where('status', $request->status))
+            ->when($request->filled('q'), fn ($query) => $query->where(function ($q) use ($request) {
+                $q->where('name', 'like', '%'.$request->q.'%')
+                    ->orWhere('code', 'like', '%'.$request->q.'%');
+            }))
+            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->status))
             ->latest()
             ->paginate(15)
             ->withQueryString();

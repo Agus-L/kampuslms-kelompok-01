@@ -6,9 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
-
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Admin\EnrollmentController — Kelola enrollment (pendaftaran mahasiswa ke MK).
@@ -77,7 +76,7 @@ class EnrollmentController extends Controller
             'user_id' => ['required', 'exists:users,id'],
         ], [
             'user_id.required' => 'Silakan pilih mahasiswa yang akan didaftarkan.',
-            'user_id.exists'   => 'Mahasiswa tidak valid.',
+            'user_id.exists' => 'Mahasiswa tidak valid.',
         ]);
 
         $student = User::where('id', $validated['user_id'])->where('role', 'mahasiswa')->firstOrFail();
@@ -88,8 +87,8 @@ class EnrollmentController extends Controller
 
         $course->students()->attach($student->id, [
             'enrolled_at' => now(),
-            'created_at'  => now(),
-            'updated_at'  => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         return back()->with('success', "Mahasiswa {$student->name} berhasil didaftarkan ke mata kuliah {$course->name}.");
@@ -103,11 +102,11 @@ class EnrollmentController extends Controller
     public function destroy(string $enrollment)
     {
         $pivot = DB::table('course_user')->where('id', $enrollment)->first();
-        if (!$pivot) {
+        if (! $pivot) {
             $pivot = DB::table('course_user')->where('user_id', $enrollment)->first();
         }
 
-        if (!$pivot) {
+        if (! $pivot) {
             abort(404, 'Data pendaftaran mahasiswa tidak ditemukan.');
         }
 
@@ -118,6 +117,7 @@ class EnrollmentController extends Controller
         $course->students()->detach($pivot->user_id);
 
         $studentName = $student->name ?? 'Mahasiswa';
+
         return back()->with('success', "{$studentName} berhasil dikeluarkan dari mata kuliah {$course->name}.");
     }
 }

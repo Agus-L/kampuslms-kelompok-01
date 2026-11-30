@@ -160,7 +160,7 @@
 
                                     {{-- Batas Waktu --}}
                                     <td style="padding: 0.85rem 1rem; text-align: center; font-size: 0.82rem; color: var(--text-muted, #94a3b8); white-space: nowrap;">
-                                        {{ $assignment->due_at ? $assignment->due_at->format('d M Y, H:i') : 'Tanpa batas' }}
+                                        {{ $assignment->due_at ? $assignment->due_at->format('d M Y, H:i') . ' WITA' : 'Tanpa batas waktu' }}
                                     </td>
 
                                     {{-- Status Pengumpulan --}}

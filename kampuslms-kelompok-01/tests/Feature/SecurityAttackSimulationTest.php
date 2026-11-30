@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Course;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -20,10 +19,10 @@ class SecurityAttackSimulationTest extends TestCase
         $this->admin = User::firstOrCreate(
             ['email' => 'admin_sec_test@kampuslms.test'],
             [
-                'name'     => 'Admin Sec Test',
+                'name' => 'Admin Sec Test',
                 'password' => 'password123',
-                'role'     => 'admin',
-                'nim_nip'  => 'ADM' . rand(1000, 9999),
+                'role' => 'admin',
+                'nim_nip' => 'ADM'.rand(1000, 9999),
             ]
         );
         $this->admin->role = 'admin';
@@ -39,21 +38,21 @@ class SecurityAttackSimulationTest extends TestCase
     public function test_cannot_assign_non_lecturer_user_as_lecturer_in_course_creation(): void
     {
         $student = User::create([
-            'name'     => 'Mahasiswa Biasa',
-            'email'    => 'student_test_' . uniqid() . '@kampuslms.test',
+            'name' => 'Mahasiswa Biasa',
+            'email' => 'student_test_'.uniqid().'@kampuslms.test',
             'password' => 'password123',
-            'nim_nip'  => 'MHS' . rand(1000, 9999),
+            'nim_nip' => 'MHS'.rand(1000, 9999),
         ]);
         $student->role = 'mahasiswa';
         $student->save();
 
         $response = $this->post(route('admin.courses.store'), [
-            'code'        => 'SEC' . rand(100, 999),
-            'name'        => 'Keamanan Siber Terapan',
+            'code' => 'SEC'.rand(100, 999),
+            'name' => 'Keamanan Siber Terapan',
             'description' => 'Mata kuliah uji keamanan sistem.',
-            'sks'         => 3,
+            'sks' => 3,
             'lecturer_id' => $student->id, // Penyerang mencoba menyelipkan akun mahasiswa
-            'status'      => 'active',
+            'status' => 'active',
         ]);
 
         $response->assertSessionHasErrors(['lecturer_id']);
@@ -68,27 +67,27 @@ class SecurityAttackSimulationTest extends TestCase
     public function test_can_assign_valid_lecturer_as_lecturer_in_course_creation(): void
     {
         $lecturer = User::create([
-            'name'     => 'Dosen Komputer',
-            'email'    => 'lecturer_test_' . uniqid() . '@kampuslms.test',
+            'name' => 'Dosen Komputer',
+            'email' => 'lecturer_test_'.uniqid().'@kampuslms.test',
             'password' => 'password123',
-            'nim_nip'  => 'DSN' . rand(1000, 9999),
+            'nim_nip' => 'DSN'.rand(1000, 9999),
         ]);
         $lecturer->role = 'dosen';
         $lecturer->save();
 
-        $code = 'SEC' . rand(100, 999);
+        $code = 'SEC'.rand(100, 999);
         $response = $this->post(route('admin.courses.store'), [
-            'code'        => $code,
-            'name'        => 'Kriptografi Praktis',
+            'code' => $code,
+            'name' => 'Kriptografi Praktis',
             'description' => 'Mata kuliah kriptografi.',
-            'sks'         => 3,
+            'sks' => 3,
             'lecturer_id' => $lecturer->id,
-            'status'      => 'active',
+            'status' => 'active',
         ]);
 
         $response->assertSessionHasNoErrors();
         $this->assertDatabaseHas('courses', [
-            'code'        => $code,
+            'code' => $code,
             'lecturer_id' => $lecturer->id,
         ]);
     }
@@ -99,19 +98,19 @@ class SecurityAttackSimulationTest extends TestCase
      */
     public function test_user_store_ignores_injected_privilege_fields(): void
     {
-        $email = 'hacker_' . uniqid() . '@test.com';
+        $email = 'hacker_'.uniqid().'@test.com';
 
         $response = $this->post(route('admin.users.store'), [
-            'name'                  => 'Hacker Injeksi',
-            'email'                 => $email,
-            'password'              => 'password123',
+            'name' => 'Hacker Injeksi',
+            'email' => $email,
+            'password' => 'password123',
             'password_confirmation' => 'password123',
-            'nim_nip'               => 'HCK' . rand(1000, 9999),
-            'role'                  => 'mahasiswa',
+            'nim_nip' => 'HCK'.rand(1000, 9999),
+            'role' => 'mahasiswa',
             // Field yang diselipkan penyerang untuk mencoba eskalasi / manipulasi status:
-            'is_admin'              => 1,
-            'email_verified_at'     => '2020-01-01 00:00:00',
-            'remember_token'        => 'injected_token',
+            'is_admin' => 1,
+            'email_verified_at' => '2020-01-01 00:00:00',
+            'remember_token' => 'injected_token',
         ]);
 
         $response->assertSessionHasNoErrors();
@@ -138,8 +137,8 @@ class SecurityAttackSimulationTest extends TestCase
             }
         } elseif ($admins->count() === 0) {
             $onlyAdmin = User::create([
-                'name'     => 'Only Admin',
-                'email'    => 'admin_' . uniqid() . '@test.com',
+                'name' => 'Only Admin',
+                'email' => 'admin_'.uniqid().'@test.com',
                 'password' => 'password123',
             ]);
             $onlyAdmin->role = 'admin';
@@ -152,9 +151,9 @@ class SecurityAttackSimulationTest extends TestCase
 
         // Coba downgrade role ke mahasiswa
         $response = $this->put(route('admin.users.update', $lastAdmin), [
-            'name'                  => $lastAdmin->name,
-            'email'                 => $lastAdmin->email,
-            'role'                  => 'mahasiswa', // Upaya downgrade
+            'name' => $lastAdmin->name,
+            'email' => $lastAdmin->email,
+            'role' => 'mahasiswa', // Upaya downgrade
         ]);
 
         $response->assertSessionHasErrors(['role']);
@@ -176,8 +175,8 @@ class SecurityAttackSimulationTest extends TestCase
             }
         } elseif ($admins->count() === 0) {
             $onlyAdmin = User::create([
-                'name'     => 'Only Admin',
-                'email'    => 'admin_' . uniqid() . '@test.com',
+                'name' => 'Only Admin',
+                'email' => 'admin_'.uniqid().'@test.com',
                 'password' => 'password123',
             ]);
             $onlyAdmin->role = 'admin';

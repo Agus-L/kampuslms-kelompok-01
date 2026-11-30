@@ -64,7 +64,7 @@ class SubmissionPolicy
             }
 
             // Tolak jika sudah lewat deadline DAN allow_late = false
-            if (!$assignment->allow_late && now()->gt($assignment->due_at)) {
+            if (! $assignment->allow_late && now()->gt($assignment->due_at)) {
                 return false;
             }
 
@@ -75,7 +75,7 @@ class SubmissionPolicy
                 ->where('user_id', $user->id)
                 ->exists();
 
-            return $isEnrolled && !$alreadySubmitted;
+            return $isEnrolled && ! $alreadySubmitted;
         }
 
         return true;
@@ -99,7 +99,7 @@ class SubmissionPolicy
         }
 
         // Jika belum ada kolom status eksplisit, hanya izinkan jika belum dinilai permanen
-        return !$submission->grade()->exists();
+        return ! $submission->grade()->exists();
     }
 
     /**
@@ -117,7 +117,7 @@ class SubmissionPolicy
             return false;
         }
 
-        return !$submission->grade()->exists();
+        return ! $submission->grade()->exists();
     }
 
     /**

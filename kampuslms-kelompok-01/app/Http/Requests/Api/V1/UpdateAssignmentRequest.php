@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -23,18 +24,18 @@ class UpdateAssignmentRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'course_id'    => 'sometimes|integer|exists:courses,id',
-            'title'        => 'sometimes|string|max:255',
+            'course_id' => 'sometimes|integer|exists:courses,id',
+            'title' => 'sometimes|string|max:255',
             'instructions' => 'sometimes|string',
-            'due_at'       => 'sometimes|date|after:now',
-            'max_score'    => 'sometimes|integer|min:1|max:255',
-            'allow_late'   => 'sometimes|boolean',
-            'status'       => 'sometimes|in:draft,published',
+            'due_at' => 'sometimes|date|after:now',
+            'max_score' => 'sometimes|integer|min:1|max:255',
+            'allow_late' => 'sometimes|boolean',
+            'status' => 'sometimes|in:draft,published',
         ];
     }
 
@@ -47,7 +48,7 @@ class UpdateAssignmentRequest extends FormRequest
     {
         return [
             'course_id.exists' => 'Course tidak ditemukan.',
-            'due_at.after'     => 'Tenggat waktu harus di masa depan.',
+            'due_at.after' => 'Tenggat waktu harus di masa depan.',
         ];
     }
 }

@@ -93,13 +93,13 @@ class MaterialController extends Controller
 
             // Simpan ke disk `local` (storage/app/private/materials/courses/{course_id}/)
             // storeAs() dengan hashName() menghasilkan nama acak, mencegah tebakan URL
-            $directory = 'materials/courses/' . $course->id;
+            $directory = 'materials/courses/'.$course->id;
             $storedPath = $uploadedFile->store($directory, 'local');
 
-            $material->file_path     = $storedPath;
+            $material->file_path = $storedPath;
             $material->original_name = $uploadedFile->getClientOriginalName();
-            $material->file_size     = $uploadedFile->getSize();
-            $material->mime_type     = $uploadedFile->getClientMimeType();
+            $material->file_size = $uploadedFile->getSize();
+            $material->mime_type = $uploadedFile->getClientMimeType();
 
             // Bersihkan field yang tidak relevan untuk tipe file
             $material->external_url = null;
@@ -107,10 +107,10 @@ class MaterialController extends Controller
 
         // ─── Tipe link: bersihkan field berkas ───
         if ($material->type === 'link') {
-            $material->file_path     = null;
+            $material->file_path = null;
             $material->original_name = null;
-            $material->file_size     = null;
-            $material->mime_type     = null;
+            $material->file_size = null;
+            $material->mime_type = null;
         }
 
         $material->save();
@@ -175,14 +175,14 @@ class MaterialController extends Controller
             }
 
             $uploadedFile = $request->file('file');
-            $directory = 'materials/courses/' . $material->course_id;
+            $directory = 'materials/courses/'.$material->course_id;
             $storedPath = $uploadedFile->store($directory, 'local');
 
-            $data['file_path']     = $storedPath;
+            $data['file_path'] = $storedPath;
             $data['original_name'] = $uploadedFile->getClientOriginalName();
-            $data['file_size']     = $uploadedFile->getSize();
-            $data['mime_type']     = $uploadedFile->getClientMimeType();
-            $data['external_url']  = null;
+            $data['file_size'] = $uploadedFile->getSize();
+            $data['mime_type'] = $uploadedFile->getClientMimeType();
+            $data['external_url'] = null;
         }
 
         // ─── Perubahan ke tipe link: hapus berkas fisik ───
@@ -190,10 +190,10 @@ class MaterialController extends Controller
             if ($material->file_path && Storage::disk('local')->exists($material->file_path)) {
                 Storage::disk('local')->delete($material->file_path);
             }
-            $data['file_path']     = null;
+            $data['file_path'] = null;
             $data['original_name'] = null;
-            $data['file_size']     = null;
-            $data['mime_type']     = null;
+            $data['file_size'] = null;
+            $data['mime_type'] = null;
         }
 
         // Jangan mass-assign field `file` (itu UploadedFile, bukan kolom DB)
@@ -241,11 +241,11 @@ class MaterialController extends Controller
         Gate::authorize('download', $material);
 
         // Pastikan materi bertipe file dan berkas ada di disk
-        if ($material->type !== 'file' || !$material->file_path) {
+        if ($material->type !== 'file' || ! $material->file_path) {
             abort(404, 'Berkas materi tidak tersedia.');
         }
 
-        if (!Storage::disk('local')->exists($material->file_path)) {
+        if (! Storage::disk('local')->exists($material->file_path)) {
             abort(404, 'Berkas tidak ditemukan di server.');
         }
 

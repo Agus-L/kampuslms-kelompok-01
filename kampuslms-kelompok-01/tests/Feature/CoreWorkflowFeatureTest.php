@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Assignment;
 use App\Models\Course;
-use App\Models\Grade;
 use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
@@ -37,11 +36,17 @@ class CoreWorkflowFeatureTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $dosen1;
+
     protected User $dosen2;
+
     protected User $mhs1;
+
     protected User $mhs2;
+
     protected Course $course1;
+
     protected Course $course2;
 
     protected function setUp(): void
@@ -59,17 +64,17 @@ class CoreWorkflowFeatureTest extends TestCase
 
         // Course 1 diampu oleh Dosen 1, diikuti oleh Mahasiswa 1
         $this->course1 = Course::factory()->create([
-            'name'        => 'Mata Kuliah Enrolled Mahasiswa 1',
+            'name' => 'Mata Kuliah Enrolled Mahasiswa 1',
             'lecturer_id' => $this->dosen1->id,
-            'status'      => 'active',
+            'status' => 'active',
         ]);
         $this->course1->students()->attach($this->mhs1->id, ['enrolled_at' => now()]);
 
         // Course 2 diampu oleh Dosen 2, diikuti oleh Mahasiswa 2
         $this->course2 = Course::factory()->create([
-            'name'        => 'Mata Kuliah Terisolasi Mahasiswa 2',
+            'name' => 'Mata Kuliah Terisolasi Mahasiswa 2',
             'lecturer_id' => $this->dosen2->id,
-            'status'      => 'active',
+            'status' => 'active',
         ]);
         $this->course2->students()->attach($this->mhs2->id, ['enrolled_at' => now()]);
     }
@@ -81,7 +86,7 @@ class CoreWorkflowFeatureTest extends TestCase
     public function test_login_berhasil_mengarahkan_ke_dashboard_sesuai_role(): void
     {
         $response = $this->post('/login', [
-            'login'    => $this->admin->email,
+            'login' => $this->admin->email,
             'password' => 'password',
         ]);
 
@@ -93,7 +98,7 @@ class CoreWorkflowFeatureTest extends TestCase
     public function test_login_gagal_dengan_kredensial_salah(): void
     {
         $response = $this->post('/login', [
-            'login'    => $this->mhs1->email,
+            'login' => $this->mhs1->email,
             'password' => 'password-yang-salah',
         ]);
 
@@ -120,12 +125,12 @@ class CoreWorkflowFeatureTest extends TestCase
     public function test_crud_mata_kuliah_sukses_oleh_admin(): void
     {
         $payload = [
-            'code'        => 'IF888',
-            'name'        => 'Arsitektur Perangkat Lunak',
+            'code' => 'IF888',
+            'name' => 'Arsitektur Perangkat Lunak',
             'description' => 'Mata kuliah desain arsitektur sistem skala besar.',
-            'sks'         => 3,
+            'sks' => 3,
             'lecturer_id' => $this->dosen1->id,
-            'status'      => 'active',
+            'status' => 'active',
         ];
 
         $response = $this->actingAs($this->admin)->post(route('admin.courses.store'), $payload);
@@ -140,12 +145,12 @@ class CoreWorkflowFeatureTest extends TestCase
     public function test_crud_mata_kuliah_ditolak_untuk_dosen(): void
     {
         $payload = [
-            'code'        => 'IF777',
-            'name'        => 'Mata Kuliah Ilegal Dosen',
+            'code' => 'IF777',
+            'name' => 'Mata Kuliah Ilegal Dosen',
             'description' => 'Dosen tidak boleh bypass otorisasi admin.',
-            'sks'         => 3,
+            'sks' => 3,
             'lecturer_id' => $this->dosen1->id,
-            'status'      => 'active',
+            'status' => 'active',
         ];
 
         $response = $this->actingAs($this->dosen1)->post(route('admin.courses.store'), $payload);
@@ -157,12 +162,12 @@ class CoreWorkflowFeatureTest extends TestCase
     public function test_crud_mata_kuliah_ditolak_untuk_mahasiswa(): void
     {
         $payload = [
-            'code'        => 'IF666',
-            'name'        => 'Mata Kuliah Ilegal Mahasiswa',
+            'code' => 'IF666',
+            'name' => 'Mata Kuliah Ilegal Mahasiswa',
             'description' => 'Mahasiswa dilarang membuat mata kuliah.',
-            'sks'         => 3,
+            'sks' => 3,
             'lecturer_id' => $this->dosen1->id,
-            'status'      => 'active',
+            'status' => 'active',
         ];
 
         $response = $this->actingAs($this->mhs1)->post(route('admin.courses.store'), $payload);
@@ -232,17 +237,17 @@ class CoreWorkflowFeatureTest extends TestCase
         $response = $this->actingAs($this->dosen1)->post(
             route('dosen.courses.materials.store', $this->course1),
             [
-                'title'       => 'Materi Testing dan Debugging',
+                'title' => 'Materi Testing dan Debugging',
                 'description' => 'Modul panduan testing Laravel 12',
-                'type'        => 'file',
-                'file'        => $file,
+                'type' => 'file',
+                'file' => $file,
             ]
         );
 
         $response->assertRedirect(route('dosen.courses.materials.index', $this->course1));
         $this->assertDatabaseHas('materials', [
             'course_id' => $this->course1->id,
-            'title'     => 'Materi Testing dan Debugging',
+            'title' => 'Materi Testing dan Debugging',
         ]);
 
         $material = Material::where('course_id', $this->course1->id)->first();
@@ -258,10 +263,10 @@ class CoreWorkflowFeatureTest extends TestCase
         $response = $this->actingAs($this->dosen2)->post(
             route('dosen.courses.materials.store', $this->course1),
             [
-                'title'       => 'Materi Sabotase Dosen 2',
+                'title' => 'Materi Sabotase Dosen 2',
                 'description' => 'Mencoba upload ke kelas orang lain',
-                'type'        => 'file',
-                'file'        => $file,
+                'type' => 'file',
+                'file' => $file,
             ]
         );
 
@@ -269,7 +274,7 @@ class CoreWorkflowFeatureTest extends TestCase
         $this->assertDatabaseMissing('materials', [
             'title' => 'Materi Sabotase Dosen 2',
         ]);
-        Storage::disk('local')->assertMissing('materials/courses/' . $this->course1->id . '/' . $file->hashName());
+        Storage::disk('local')->assertMissing('materials/courses/'.$this->course1->id.'/'.$file->hashName());
     }
 
     /* =========================================================================
@@ -284,8 +289,8 @@ class CoreWorkflowFeatureTest extends TestCase
         Storage::fake('local');
 
         $assignment = Assignment::factory()->active()->create([
-            'course_id'  => $this->course1->id,
-            'due_at'     => now()->addDays(2),
+            'course_id' => $this->course1->id,
+            'due_at' => now()->addDays(2),
             'allow_late' => false,
         ]);
 
@@ -302,8 +307,8 @@ class CoreWorkflowFeatureTest extends TestCase
         $response->assertRedirect(route('mahasiswa.assignments.show', $assignment));
         $this->assertDatabaseHas('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mhs1->id,
-            'is_late'       => false,
+            'user_id' => $this->mhs1->id,
+            'is_late' => false,
         ]);
 
         $submission = Submission::where('assignment_id', $assignment->id)->first();
@@ -318,8 +323,8 @@ class CoreWorkflowFeatureTest extends TestCase
         Storage::fake('local');
 
         $assignment = Assignment::factory()->active()->create([
-            'course_id'  => $this->course1->id,
-            'due_at'     => now()->subHour(),
+            'course_id' => $this->course1->id,
+            'due_at' => now()->subHour(),
             'allow_late' => false,
         ]);
 
@@ -336,7 +341,7 @@ class CoreWorkflowFeatureTest extends TestCase
         $response->assertStatus(403);
         $this->assertDatabaseMissing('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mhs1->id,
+            'user_id' => $this->mhs1->id,
         ]);
     }
 
@@ -345,8 +350,8 @@ class CoreWorkflowFeatureTest extends TestCase
         Storage::fake('local');
 
         $assignment = Assignment::factory()->active()->create([
-            'course_id'  => $this->course1->id,
-            'due_at'     => now()->addDay(),
+            'course_id' => $this->course1->id,
+            'due_at' => now()->addDay(),
             'allow_late' => true,
         ]);
 
@@ -363,9 +368,9 @@ class CoreWorkflowFeatureTest extends TestCase
         $response->assertStatus(403);
         $this->assertDatabaseMissing('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mhs2->id,
+            'user_id' => $this->mhs2->id,
         ]);
-        Storage::disk('local')->assertMissing('submissions/' . $assignment->id . '/' . $file->hashName());
+        Storage::disk('local')->assertMissing('submissions/'.$assignment->id.'/'.$file->hashName());
     }
 
     /* =========================================================================
@@ -381,13 +386,13 @@ class CoreWorkflowFeatureTest extends TestCase
 
         $assignment = Assignment::factory()->active()->create(['course_id' => $this->course1->id]);
 
-        $fakePath = 'submissions/' . $assignment->id . '/submission_mhs1.pdf';
+        $fakePath = 'submissions/'.$assignment->id.'/submission_mhs1.pdf';
         Storage::disk('local')->put($fakePath, 'Isi rahasia tugas mahasiswa 1');
 
         $submissionMhs1 = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mhs1->id,
-            'file_path'     => $fakePath,
+            'user_id' => $this->mhs1->id,
+            'file_path' => $fakePath,
             'original_name' => 'submission_mhs1.pdf',
         ]);
 
@@ -406,14 +411,14 @@ class CoreWorkflowFeatureTest extends TestCase
     {
         Storage::fake('local');
 
-        $fakePath = 'materials/courses/' . $this->course1->id . '/modul_privat.pdf';
+        $fakePath = 'materials/courses/'.$this->course1->id.'/modul_privat.pdf';
         Storage::disk('local')->put($fakePath, 'Konten modul privat kelas');
 
         $material = Material::factory()->create([
-            'course_id'     => $this->course1->id,
-            'uploaded_by'   => $this->dosen1->id,
-            'type'          => 'file',
-            'file_path'     => $fakePath,
+            'course_id' => $this->course1->id,
+            'uploaded_by' => $this->dosen1->id,
+            'type' => 'file',
+            'file_path' => $fakePath,
             'original_name' => 'modul_privat.pdf',
         ]);
 
@@ -441,13 +446,13 @@ class CoreWorkflowFeatureTest extends TestCase
 
         $submission = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mhs1->id,
+            'user_id' => $this->mhs1->id,
         ]);
 
         $response = $this->actingAs($this->dosen1)->post(
             route('dosen.submissions.grades.store', $submission),
             [
-                'score'    => 90,
+                'score' => 90,
                 'feedback' => 'Penjelasan terstruktur dan komprehensif.',
             ]
         );
@@ -455,9 +460,9 @@ class CoreWorkflowFeatureTest extends TestCase
         $response->assertSessionHas('success');
         $this->assertDatabaseHas('grades', [
             'submission_id' => $submission->id,
-            'graded_by'     => $this->dosen1->id,
-            'score'         => 90,
-            'feedback'      => 'Penjelasan terstruktur dan komprehensif.',
+            'graded_by' => $this->dosen1->id,
+            'score' => 90,
+            'feedback' => 'Penjelasan terstruktur dan komprehensif.',
         ]);
     }
 
@@ -473,14 +478,14 @@ class CoreWorkflowFeatureTest extends TestCase
 
         $submission = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mhs1->id,
+            'user_id' => $this->mhs1->id,
         ]);
 
         // Dosen 2 mencoba memberi nilai pada submission di kelas Dosen 1
         $response = $this->actingAs($this->dosen2)->post(
             route('dosen.submissions.grades.store', $submission),
             [
-                'score'    => 75,
+                'score' => 75,
                 'feedback' => 'Mencoba menilai tugas kelas lain.',
             ]
         );
@@ -488,7 +493,7 @@ class CoreWorkflowFeatureTest extends TestCase
         $response->assertStatus(403);
         $this->assertDatabaseMissing('grades', [
             'submission_id' => $submission->id,
-            'graded_by'     => $this->dosen2->id,
+            'graded_by' => $this->dosen2->id,
         ]);
     }
 
@@ -501,12 +506,12 @@ class CoreWorkflowFeatureTest extends TestCase
         Notification::fake();
 
         $payload = [
-            'title'        => 'Tugas Pengenalan Database',
+            'title' => 'Tugas Pengenalan Database',
             'instructions' => 'Kerjakan modul 1 sampai 5.',
-            'due_at'       => now()->addDays(3)->format('Y-m-d H:i:s'),
-            'max_score'    => 100,
-            'allow_late'   => 1,
-            'status'       => 'published',
+            'due_at' => now()->addDays(3)->format('Y-m-d H:i:s'),
+            'max_score' => 100,
+            'allow_late' => 1,
+            'status' => 'published',
         ];
 
         $response = $this->actingAs($this->dosen1)->post(
@@ -528,12 +533,12 @@ class CoreWorkflowFeatureTest extends TestCase
         Notification::fake();
 
         $payload = [
-            'title'        => 'Tugas Rancangan Belum Rilis',
+            'title' => 'Tugas Rancangan Belum Rilis',
             'instructions' => 'Draft instruksi tugas.',
-            'due_at'       => now()->addDays(5)->format('Y-m-d H:i:s'),
-            'max_score'    => 100,
-            'allow_late'   => 1,
-            'status'       => 'draft',
+            'due_at' => now()->addDays(5)->format('Y-m-d H:i:s'),
+            'max_score' => 100,
+            'allow_late' => 1,
+            'status' => 'draft',
         ];
 
         $response = $this->actingAs($this->dosen1)->post(
@@ -554,13 +559,13 @@ class CoreWorkflowFeatureTest extends TestCase
         $assignment = Assignment::factory()->active()->create(['course_id' => $this->course1->id]);
         $submission = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mhs1->id,
+            'user_id' => $this->mhs1->id,
         ]);
 
         $this->actingAs($this->dosen1)->post(
             route('dosen.submissions.grades.store', $submission),
             [
-                'score'    => 95,
+                'score' => 95,
                 'feedback' => 'Hasil sangat memuaskan.',
             ]
         );
@@ -581,9 +586,9 @@ class CoreWorkflowFeatureTest extends TestCase
 
         // Buat notifikasi khusus milik Mahasiswa 1
         $this->mhs1->notifications()->create([
-            'id'      => $notificationId,
-            'type'    => AssignmentPublishedNotification::class,
-            'data'    => ['message' => 'Tugas baru tersedia'],
+            'id' => $notificationId,
+            'type' => AssignmentPublishedNotification::class,
+            'data' => ['message' => 'Tugas baru tersedia'],
             'read_at' => null,
         ]);
 
