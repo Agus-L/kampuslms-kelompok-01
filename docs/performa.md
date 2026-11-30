@@ -1,7 +1,7 @@
-# Optimasi Peforma
+# Optimasi Performa
 ---
 
-## 1. Tabel Optimasi peforma sebelum dan sesudah 
+## 1. Tabel Optimasi Performa Sebelum dan Sesudah
 
 Berikut adalah rekapitulasi audit performa pada tujuh halaman utama KampusLMS sebelum dan sesudah seluruh rangkaian optimisasi  diterapkan:
 
@@ -71,17 +71,17 @@ Halaman Rekap Nilai Dosen (`/dosen/courses/{course}/grades`) merupakan halaman m
 Melalui audit codebase, seluruh controller utama diperbaiki untuk memastikan tidak ada relasi yang dimuat secara parsial (lazy):
 
 ### A. CourseController (Admin & Dosen)
-- Pada `Admin\CourseController@index`, query mata kuliah ditambahkan agregasi dan eager loading:
+- Pada `CourseController@index` (dialiaskan sebagai `AdminCourseController` pada `routes/web.php`), daftar mata kuliah dimuat dengan `with('lecturer')`.
+- Pada `Dosen\CourseController@index`, query mata kuliah yang diampu dosen ditambahkan eager loading dan agregasi `withCount`:
   ```php
-  $courses = Course::with('lecturer')
+  $courses = $request->user()->taughtCourses()
+      ->with('lecturer')
       ->withCount(['students', 'materials', 'assignments'])
       ->latest()
-      ->paginate(15);
+      ->paginate(15)
+      ->withQueryString();
   ```
-- Pada `Dosen\CourseController@show`, relasi penugasan dan pengumpulan dimuat secara bersarang:
-  ```php
-  $course->loadMissing(['lecturer', 'materials', 'assignments.submissions.student']);
-  ```
+- Pada `CourseController@show` dan `Dosen\CourseController@show`, relasi dosen pengampu, mahasiswa, materi, dan tugas dimuat menggunakan eager loading terstruktur (`load()`).
 
 ### B. AssignmentController & MaterialController
 - Pada controller penugasan dan materi (baik peran Dosen maupun Mahasiswa), pemanggilan `loadMissing('lecturer')` ditambahkan pada model `$course` induk, serta `$course->assignments()->with('course')` diterapkan agar breadcrumb dan relasi balik tidak memicu query tambahan.
