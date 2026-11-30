@@ -55,6 +55,20 @@ class AssignmentPublishedNotification extends Notification implements ShouldQueu
     }
 
     /**
+     * Pisahkan antrean channel agar retry/timeout SMTP pada channel mail
+     * tidak menyumbat pengiriman notifikasi lonceng in-app (database).
+     *
+     * @return array<string, string>
+     */
+    public function viaQueues(): array
+    {
+        return [
+            'database' => 'default',
+            'mail' => 'mail',
+        ];
+    }
+
+    /**
      * Payload yang disimpan ke tabel `notifications` (kolom `data`, JSON).
      *
      * @return array<string, mixed>

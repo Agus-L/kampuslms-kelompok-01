@@ -66,8 +66,13 @@
                         $mySubmission = $assignment->submissions->first();
                     @endphp
                     @if($mySubmission)
-                        <div style="color: #10b981; font-weight: 600; margin-bottom: 0.35rem;">
-                            ✓ Sudah Dikumpulkan pada {{ $mySubmission->submitted_at ? $mySubmission->submitted_at->format('d M Y, H:i') . ' WITA' : '-' }}
+                        <div style="color: #10b981; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                            <span>✓ Sudah Dikumpulkan pada {{ $mySubmission->submitted_at ? $mySubmission->submitted_at->format('d M Y, H:i') . ' WITA' : '-' }}</span>
+                            @if($mySubmission->is_late)
+                                <span style="font-size: 0.75rem; padding: 0.15rem 0.55rem; border-radius: 9999px; background: rgba(245, 158, 11, 0.18); color: #f59e0b; font-weight: 700;">⚠️ Terlambat</span>
+                            @else
+                                <span style="font-size: 0.75rem; padding: 0.15rem 0.55rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.18); color: #10b981; font-weight: 700;">✓ Tepat Waktu</span>
+                            @endif
                         </div>
                         @if($mySubmission->grade)
                             <div style="color: var(--primary-light, #818cf8); font-size: 0.9rem;">

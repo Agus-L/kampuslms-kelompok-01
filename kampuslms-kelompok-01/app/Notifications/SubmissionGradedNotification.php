@@ -55,6 +55,20 @@ class SubmissionGradedNotification extends Notification implements ShouldQueue
     }
 
     /**
+     * Pisahkan antrean channel agar retry/timeout SMTP pada channel mail
+     * tidak menyumbat pengiriman notifikasi lonceng in-app (database).
+     *
+     * @return array<string, string>
+     */
+    public function viaQueues(): array
+    {
+        return [
+            'database' => 'default',
+            'mail' => 'mail',
+        ];
+    }
+
+    /**
      * Payload yang disimpan ke tabel `notifications` (kolom `data`, JSON).
      *
      * Sesuai ketentuan Modul Minggu 10 (Deliverable 8):

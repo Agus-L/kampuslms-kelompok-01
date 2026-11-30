@@ -66,8 +66,8 @@
     @else
         <div style="display: grid; gap: 0.6rem;">
             @foreach ($enrolledStudents as $enrolled)
-                <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 0.65rem; padding: 0.85rem 1.15rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; transition: border-color 0.2s;">
-                    <div style="display: flex; align-items: center; gap: 0.85rem; overflow: hidden;">
+                <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 0.65rem; padding: 0.85rem 1.15rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem 1rem; transition: border-color 0.2s;">
+                    <div style="display: flex; align-items: center; gap: 0.85rem; overflow: hidden; min-width: 0; flex: 1 1 220px;">
                         <div style="width: 38px; height: 38px; min-width: 38px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #06b6d4); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #ffffff; font-size: 0.92rem;">
                             {{ strtoupper(substr($enrolled->name, 0, 1)) }}
                         </div>
