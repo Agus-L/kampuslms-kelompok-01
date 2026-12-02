@@ -4,14 +4,14 @@ Aplikasi Portal Pembelajaran Terintegrasi (*Learning Management System*) berbasi
 
 ---
 
-## 🌐 Tautan Aplikasi Produksi (Live Deployment)
+## Link Web Produksi
 
 * **URL Publik Resmi:** [https://kampuslms-kelompok-01-production.up.railway.app](https://kampuslms-kelompok-01-production.up.railway.app)
 * **Status:** Aktif (*Live* di Railway Cloud Platform) dengan sertifikat **HTTPS / SSL valid**.
 
 ---
 
-## 👥 Pembagian Peran dan Kontribusi Tim
+## Pembagian Peran dan Kontribusi Tim
 
 Tabel ini disusun secara jujur dan transparan mencerminkan kontribusi repositori (`git shortlog`) serta pembagian tanggung jawab modul:
 
@@ -25,7 +25,7 @@ Tabel ini disusun secara jujur dan transparan mencerminkan kontribusi repositori
 
 ---
 
-## 🔑 Akun Demo Pengujian
+## Akun Demo Pengujian
 
 Gunakan akun pra-konfigurasi berikut untuk menguji berbagai peran pengguna:
 
@@ -37,7 +37,7 @@ Gunakan akun pra-konfigurasi berikut untuk menguji berbagai peran pengguna:
 
 ---
 
-## 📑 Dokumentasi Milestone
+## Dokumentasi Milestone
 
 * **Panduan & Laporan Deployment (Milestone 4):** [docs/deployment.md](docs/deployment.md)
 * **Audit Keamanan IDOR (Milestone 2):** [docs/keamanan.md](docs/keamanan.md)
