@@ -22,18 +22,18 @@ class CourseResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'          => $this->id,
-            'code'        => $this->code,
-            'name'        => $this->name,
+            'id' => $this->id,
+            'code' => $this->code,
+            'name' => $this->name,
             'description' => $this->description,
-            'sks'         => $this->sks,
-            'status'      => $this->status,
-            'lecturer'    => [
-                'id'   => $this->lecturer->id,
+            'sks' => $this->sks,
+            'status' => $this->status,
+            'lecturer' => [
+                'id' => $this->lecturer->id,
                 'name' => $this->lecturer->name,
             ],
-            'created_at'  => $this->created_at,
-            'updated_at'  => $this->updated_at,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

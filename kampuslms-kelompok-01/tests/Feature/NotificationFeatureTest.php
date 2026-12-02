@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Events\SubmissionGraded;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\Grade;
@@ -10,7 +9,7 @@ use App\Models\Submission;
 use App\Models\User;
 use App\Notifications\SubmissionGradedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class NotificationFeatureTest extends TestCase
@@ -38,7 +37,7 @@ class NotificationFeatureTest extends TestCase
         $user = User::factory()->create(['role' => 'mahasiswa']);
 
         $notification = $user->notifications()->create([
-            'id' => \Illuminate\Support\Str::uuid()->toString(),
+            'id' => Str::uuid()->toString(),
             'type' => 'App\Notifications\AssignmentPublishedNotification',
             'data' => [
                 'course_name' => 'Web Dev',
@@ -62,7 +61,7 @@ class NotificationFeatureTest extends TestCase
         $bob = User::factory()->create(['role' => 'mahasiswa']);
 
         $aliceNotification = $alice->notifications()->create([
-            'id' => \Illuminate\Support\Str::uuid()->toString(),
+            'id' => Str::uuid()->toString(),
             'type' => 'App\Notifications\AssignmentPublishedNotification',
             'data' => [
                 'course_name' => 'Web Dev',
@@ -84,7 +83,7 @@ class NotificationFeatureTest extends TestCase
 
         for ($i = 0; $i < 3; $i++) {
             $user->notifications()->create([
-                'id' => \Illuminate\Support\Str::uuid()->toString(),
+                'id' => Str::uuid()->toString(),
                 'type' => 'App\Notifications\AssignmentPublishedNotification',
                 'data' => [
                     'course_name' => 'Web Dev',

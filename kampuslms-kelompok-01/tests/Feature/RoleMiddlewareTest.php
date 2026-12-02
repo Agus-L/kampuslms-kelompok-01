@@ -39,7 +39,7 @@ class RoleMiddlewareTest extends TestCase
         $admin = User::where('role', 'admin')->first();
 
         $response = $this->post('/login', [
-            'login'    => $admin->email,
+            'login' => $admin->email,
             'password' => 'password',
         ]);
 

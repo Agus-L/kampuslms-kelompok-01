@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Course>
+ * @extends Factory<Course>
  */
 class CourseFactory extends Factory
 {
@@ -42,7 +42,7 @@ class CourseFactory extends Factory
         return [
             'code' => $mk['code'],
             'name' => $mk['name'],
-            'description' => 'Mata kuliah ' . $mk['name'] . ' membahas konsep dasar hingga lanjutan dalam bidang terkait.',
+            'description' => 'Mata kuliah '.$mk['name'].' membahas konsep dasar hingga lanjutan dalam bidang terkait.',
             'sks' => $mk['sks'],
             'lecturer_id' => User::factory()->dosen(),
             'status' => 'active',

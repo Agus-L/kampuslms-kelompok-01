@@ -33,7 +33,7 @@
                         {{ $assignment->title }}
                     </p>
                     <div style="display: flex; gap: 1rem; font-size: 0.85rem; color: var(--text-muted, #94a3b8); margin-top: 0.5rem; flex-wrap: wrap;">
-                        <span>⏰ Deadline: <strong style="color: #f87171;">{{ $assignment->due_at->format('d M Y, H:i') }} WITA</strong></span>
+                        <span>⏰ Tenggat Waktu: <strong style="color: #f87171;">{{ $assignment->due_at->format('d M Y, H:i') }} WITA</strong></span>
                         <span>•</span>
                         <span>🎯 Skor Maksimum: <strong>{{ $assignment->max_score }}</strong></span>
                         @if(auth()->user()->role === 'dosen' && isset($stats))

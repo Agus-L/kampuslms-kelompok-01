@@ -10,9 +10,13 @@ use Livewire\Component;
 class EnrollmentManager extends Component
 {
     public Course $course;
+
     public bool $showAll = false;
+
     public string $searchEnrolled = '';
+
     public string $message = '';
+
     public string $messageType = 'success';
 
     public function mount(Course $course): void
@@ -22,7 +26,7 @@ class EnrollmentManager extends Component
 
     public function toggleShowAll(): void
     {
-        $this->showAll = !$this->showAll;
+        $this->showAll = ! $this->showAll;
     }
 
     public function unenrollStudent(int $userId): void
@@ -42,22 +46,24 @@ class EnrollmentManager extends Component
         Gate::authorize('manageEnrollment', $this->course);
 
         $student = User::where('id', $userId)->where('role', 'mahasiswa')->first();
-        if (!$student) {
+        if (! $student) {
             $this->message = 'Data mahasiswa tidak ditemukan.';
             $this->messageType = 'error';
+
             return;
         }
 
         if ($this->course->students()->where('user_id', $student->id)->exists()) {
             $this->message = "{$student->name} sudah terdaftar pada kelas ini.";
             $this->messageType = 'error';
+
             return;
         }
 
         $this->course->students()->attach($student->id, [
             'enrolled_at' => now(),
-            'created_at'  => now(),
-            'updated_at'  => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         $this->message = "Berhasil mendaftarkan {$student->name} ke mata kuliah ini.";
@@ -76,7 +82,7 @@ class EnrollmentManager extends Component
             $term = trim($this->searchEnrolled);
             $enrolledStudentsQuery->where(function ($q) use ($term) {
                 $q->where('name', 'like', "%{$term}%")
-                  ->orWhere('email', 'like', "%{$term}%");
+                    ->orWhere('email', 'like', "%{$term}%");
             });
         }
 
@@ -84,7 +90,7 @@ class EnrollmentManager extends Component
         $totalCount = $this->course->students()->count();
 
         // Default tampilkan 10 mahasiswa; jika $showAll true, tampilkan seluruhnya
-        $displayedStudents = (!$this->showAll && trim($this->searchEnrolled) === '')
+        $displayedStudents = (! $this->showAll && trim($this->searchEnrolled) === '')
             ? $allEnrolled->take(10)
             : $allEnrolled;
 
@@ -95,10 +101,10 @@ class EnrollmentManager extends Component
 
         return view('livewire.courses.enrollment-manager', [
             'enrolledStudents' => $displayedStudents,
-            'totalCount'       => $totalCount,
-            'hasMore'          => $totalCount > 10,
-            'remainingCount'   => max(0, $totalCount - 10),
-            'enrollRoute'      => $enrollRoute,
+            'totalCount' => $totalCount,
+            'hasMore' => $totalCount > 10,
+            'remainingCount' => max(0, $totalCount - 10),
+            'enrollRoute' => $enrollRoute,
         ]);
     }
 }

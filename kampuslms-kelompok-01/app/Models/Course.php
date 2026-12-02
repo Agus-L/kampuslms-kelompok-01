@@ -95,8 +95,8 @@ class Course extends Model
     public function students(): BelongsToMany
     {
         return $this->belongsToMany(User::class)
-                    ->withPivot('id', 'enrolled_at')
-                    ->withTimestamps();
+            ->withPivot('id', 'enrolled_at')
+            ->withTimestamps();
     }
 
     /**

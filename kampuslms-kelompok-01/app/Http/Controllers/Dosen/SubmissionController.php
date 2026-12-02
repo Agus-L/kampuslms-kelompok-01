@@ -51,16 +51,16 @@ class SubmissionController extends Controller
         $assignment->loadMissing('course');
 
         // 1. Hitung ringkasan statistik di database (cepat dan hemat memori)
-        $totalStudents    = $assignment->course->students()->count();
-        $submittedCount   = $assignment->submissions()->count();
-        $lateCount        = $assignment->submissions()->where('is_late', true)->count();
+        $totalStudents = $assignment->course->students()->count();
+        $submittedCount = $assignment->submissions()->count();
+        $lateCount = $assignment->submissions()->where('is_late', true)->count();
         $unsubmittedCount = max(0, $totalStudents - $submittedCount);
 
         $stats = (object) [
-            'total'       => $totalStudents,
-            'submitted'   => $submittedCount,
+            'total' => $totalStudents,
+            'submitted' => $submittedCount,
             'unsubmitted' => $unsubmittedCount,
-            'late'        => $lateCount,
+            'late' => $lateCount,
         ];
 
         // 2. Query mahasiswa terdaftar dengan filter status di database
@@ -91,18 +91,18 @@ class SubmissionController extends Controller
             $submission = $student->submissions->first();
 
             return (object) [
-                'student'    => $student,
+                'student' => $student,
                 'submission' => $submission,
-                'status'     => $submission
+                'status' => $submission
                     ? ($submission->is_late ? 'late' : 'submitted')
                     : 'unsubmitted',
             ];
         });
 
         return view('submissions.index', [
-            'assignment'   => $assignment,
-            'studentList'  => $studentList,
-            'stats'        => $stats,
+            'assignment' => $assignment,
+            'studentList' => $studentList,
+            'stats' => $stats,
             'filterStatus' => $filterStatus,
         ]);
     }
@@ -137,7 +137,7 @@ class SubmissionController extends Controller
     {
         Gate::authorize('download', $submission);
 
-        if (!Storage::disk('local')->exists($submission->file_path)) {
+        if (! Storage::disk('local')->exists($submission->file_path)) {
             // Jika berkas belum ada secara fisik di disk (seperti data hasil seed Faker),
             // buat berkas PDF placeholder agar dosen dapat mengunduh berkas tanpa error 404
             Storage::disk('local')->put(

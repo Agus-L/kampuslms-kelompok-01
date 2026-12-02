@@ -59,7 +59,7 @@ Pada tab **Variables** di Railway Dashboard, disetel konfigurasi aman berikut:
 |---|---|---|
 | `APP_NAME` | `Kampus LMS` | Nama aplikasi |
 | `APP_ENV` | `production` | Mengaktifkan optimasi lingkungan produksi |
-| `APP_KEY` | `base64:...` | Kunci enkripsi enkripsi sesi dan token |
+| `APP_KEY` | `base64:...` | Kunci enkripsi sesi dan token |
 | `APP_DEBUG` | `false` | **Wajib false** agar rincian stack trace dan kredensial tidak bocor |
 | `APP_URL` | `https://kampuslms-kelompok-01-production.up.railway.app` | Alamat domain resmi produksi |
 | `ASSET_URL` | `https://kampuslms-kelompok-01-production.up.railway.app` | Memastikan aset CSS/JS dimuat via HTTPS |
@@ -161,7 +161,9 @@ tail -f storage/logs/laravel.log
 ```
 
 ### C. Pemantauan Antrean Worker (Supervisord)
-Supervisor dikonfigurasi melalui `supervisord.conf` untuk menjaga proses web server Apache dan dua pekerja antrean (*worker*) tetap hidup. Jika ada proses yang gagal atau *crash*, Supervisor akan secara otomatis merestart proses tersebut (*autorestart=true*).
+Supervisor dikonfigurasi melalui `supervisord.conf` untuk menjaga proses web server Apache dan dua pekerja antrean (`numprocs=2`) tetap hidup. Jika ada proses yang gagal atau *crash*, Supervisor akan secara otomatis merestart proses tersebut (*autorestart=true*).
+
+Pada perapian akhir Minggu 15, worker antrean dijalankan dengan prioritas antrean `--queue=default,mail --sleep=3 --tries=3 --timeout=30 --max-time=3600` agar notifikasi in-app (`database` pada antrean `default`) langsung diproses tanpa terhambat oleh antrean pengiriman email SMTP (`mail`), serta didukung `busy_timeout` (`DB_BUSY_TIMEOUT`, default `5000` ms) pada koneksi SQLite di `config/database.php` untuk akses konkuren.
 
 **Bukti Status Supervisor & Worker Running:**
 

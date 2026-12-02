@@ -26,11 +26,18 @@
                         {{ $assignment->title }}
                     </h1>
                     <div style="display: flex; gap: 1rem; font-size: 0.85rem; color: var(--text-muted, #94a3b8); margin-top: 0.5rem;">
-                        <span>⏰ Deadline: <strong style="color: #f87171;">{{ $assignment->due_at->format('d F Y, H:i') }} WITA</strong></span>
+                        <span>⏰ Tenggat Waktu: <strong style="color: #f87171;">{{ $assignment->due_at->format('d M Y, H:i') }} WITA</strong></span>
                         <span>•</span>
                         <span>🎯 Skor Maks: <strong>{{ $assignment->max_score }}</strong></span>
                         <span>•</span>
-                        <span>Status: <strong>{{ ucfirst($assignment->status) }}</strong></span>
+                        @php
+                            $statusLabels = [
+                                'published' => 'Dipublikasikan',
+                                'draft' => 'Draft',
+                                'closed' => 'Ditutup',
+                            ];
+                        @endphp
+                        <span>Status: <strong>{{ $statusLabels[$assignment->status] ?? ucfirst($assignment->status) }}</strong></span>
                     </div>
                 </div>
 
@@ -59,8 +66,13 @@
                         $mySubmission = $assignment->submissions->first();
                     @endphp
                     @if($mySubmission)
-                        <div style="color: #10b981; font-weight: 600; margin-bottom: 0.35rem;">
-                            ✓ Sudah Dikumpulkan pada {{ $mySubmission->submitted_at ? $mySubmission->submitted_at->format('d M Y, H:i') : '-' }}
+                        <div style="color: #10b981; font-weight: 600; margin-bottom: 0.35rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                            <span>✓ Sudah Dikumpulkan pada {{ $mySubmission->submitted_at ? $mySubmission->submitted_at->format('d M Y, H:i') . ' WITA' : '-' }}</span>
+                            @if($mySubmission->is_late)
+                                <span style="font-size: 0.75rem; padding: 0.15rem 0.55rem; border-radius: 9999px; background: rgba(245, 158, 11, 0.18); color: #f59e0b; font-weight: 700;">⚠️ Terlambat</span>
+                            @else
+                                <span style="font-size: 0.75rem; padding: 0.15rem 0.55rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.18); color: #10b981; font-weight: 700;">✓ Tepat Waktu</span>
+                            @endif
                         </div>
                         @if($mySubmission->grade)
                             <div style="color: var(--primary-light, #818cf8); font-size: 0.9rem;">
@@ -104,7 +116,7 @@
                         </div>
                     </div>
                     <a href="{{ route('dosen.assignments.submissions.index', $assignment) }}" class="btn btn-primary" style="font-size: 0.85rem; padding: 0.45rem 1rem;">
-                        📋 Periksa Submission →
+                        📋 Periksa Pengumpulan →
                     </a>
                 </div>
             @endif

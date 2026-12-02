@@ -1,4 +1,31 @@
-# Tabel Titik Rawan IDOR
+# Dokumentasi Audit Keamanan KampusLMS
+
+Dokumen ini merangkum arsitektur pertahanan keamanan aplikasi KampusLMS beserta pemetaan lengkap 23 titik rawan *Insecure Direct Object Reference* (IDOR) dan verifikasi automated test yang menutupnya.
+
+---
+
+## 1. Ringkasan Pilar Keamanan Sistem
+
+Selain perlindungan berbasis Policy pada seluruh rute, aplikasi menerapkan kontrol keamanan berikut:
+
+1. **Anti-Mass Assignment:**
+   - Pada `app/Models/User.php`, kolom `role` **tidak** dimasukkan ke dalam `$fillable` (`['name', 'email', 'password', 'nim_nip']`). Penetapan `role` dilakukan secara eksplisit di `UserController@store` dan `UserController@update`.
+   - Seluruh endpoint CRUD menggunakan data tervalidasi (`$request->validated()` dari Form Request atau `$request->validate()` secara eksplisit seperti pada `UserController`), bukan `$request->all()`.
+2. **Keamanan Autentikasi & Sesi (`app/Http/Controllers/Auth/LoginController.php`):**
+   - Memanggil `$request->session()->regenerate()` setelah login berhasil untuk mencegah *Session Fixation*, serta `invalidate()` dan `regenerateToken()` saat logout.
+   - Pesan gagal login diseragamkan (`"Email/NIM/NIP atau kata sandi yang Anda masukkan salah."`) agar tidak membocorkan akun terdaftar (*account enumeration*).
+3. **Pembatasan Laju Permintaan (*Rate Limiting*, `app/Providers/AppServiceProvider.php`):**
+   - Endpoint login API (`throttle:login`) dibatasi **5 permintaan/menit** per IP.
+   - Endpoint API terautentikasi (`throttle:api`) dibatasi **60 permintaan/menit** per pengguna/IP.
+4. **Penyimpanan Berkas Privat:**
+   - Berkas materi dan pengumpulan tugas web disimpan pada disk `local` (`storage/app/private/`) dan hanya dapat diunduh melalui controller dengan pemeriksaan `Gate::authorize('download', ...)`, bukan melalui tautan publik langsung.
+5. **Konfigurasi Produksi Aman (`bootstrap/app.php` & `AppServiceProvider.php`):**
+   - `APP_DEBUG=false` di produksi, pemaksaan skema `URL::forceScheme('https')`, serta `trustProxies(at: '*')` untuk reverse proxy Railway.
+   - Pemisahan tegas respons JSON `401 Unauthenticated` dan `403 Forbidden` pada `bootstrap/app.php`.
+
+---
+
+## 2. Tabel Titik Rawan IDOR (23 Rute)
 
 Tabel titik rawan IDOR (*Insecure Direct Object Reference*) berikut mencakup seluruh 23 rute yang diidentifikasi pada audit keamanan Minggu 5, dilengkapi dengan Policy atau Query yang menutupnya di Minggu 7 sesuai spesifikasi proyek.
 

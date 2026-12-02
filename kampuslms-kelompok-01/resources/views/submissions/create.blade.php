@@ -21,7 +21,7 @@
                         📤 Form Pengumpulan Tugas: {{ $assignment->title }}
                     </h1>
                     <div style="display: flex; gap: 1rem; font-size: 0.85rem; color: var(--text-muted, #94a3b8); margin-top: 0.5rem; flex-wrap: wrap;">
-                        <span>⏰ Batas Waktu: <strong style="color: #f87171;">{{ $assignment->due_at->format('d F Y, H:i') }} WITA</strong></span>
+                        <span>⏰ Tenggat Waktu: <strong style="color: #f87171;">{{ $assignment->due_at->format('d M Y, H:i') }} WITA</strong></span>
                         <span>•</span>
                         <span>🎯 Skor Maksimum: <strong>{{ $assignment->max_score }}</strong></span>
                     </div>

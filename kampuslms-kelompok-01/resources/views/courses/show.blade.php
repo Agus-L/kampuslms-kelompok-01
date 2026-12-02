@@ -20,13 +20,6 @@
         <span class="breadcrumb-current">{{ $course->name }}</span>
     </nav>
 
-    {{-- ── Flash message ── --}}
-    @if (session('success'))
-        <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; padding: 0.85rem 1.25rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
-            ✓ {{ session('success') }}
-        </div>
-    @endif
-
     {{-- ── Header Detail ── --}}
     <div class="detail-header">
         <div class="detail-header-top">
@@ -276,14 +269,21 @@
                                     {{ $assignment->title }}
                                 </h3>
                                 @if($role !== 'mahasiswa')
+                                @php
+                                    $assignStatusLabels = [
+                                        'published' => 'Dipublikasikan',
+                                        'draft' => 'Draft',
+                                        'closed' => 'Ditutup',
+                                    ];
+                                @endphp
                                 <span style="font-size: 0.7rem; padding: 0.1rem 0.45rem; border-radius: 9999px; background: {{ $assignment->status === 'published' ? 'rgba(34, 197, 94, 0.15)' : 'rgba(234, 179, 8, 0.15)' }}; color: {{ $assignment->status === 'published' ? '#22c55e' : '#eab308' }}; font-weight: 600;">
-                                    {{ ucfirst($assignment->status) }}
+                                    {{ $assignStatusLabels[$assignment->status] ?? ucfirst($assignment->status) }}
                                 </span>
                                 @endif
                             </div>
                             <div style="font-size: 0.82rem; color: var(--text-muted); display: flex; gap: 1rem; align-items: center;">
-                                <span>📅 Tenggat: <strong>{{ $assignment->due_at ? $assignment->due_at->format('d M Y, H:i') . ' WITA' : 'Tanpa batas waktu' }}</strong></span>
-                                <span>🎯 Nilai Max: <strong>{{ $assignment->max_score }}</strong></span>
+                                <span>⏰ Tenggat Waktu: <strong>{{ $assignment->due_at ? $assignment->due_at->format('d M Y, H:i') . ' WITA' : 'Tanpa batas waktu' }}</strong></span>
+                                <span>🎯 Nilai Maks: <strong>{{ $assignment->max_score }}</strong></span>
                             </div>
                         </div>
                         <div>

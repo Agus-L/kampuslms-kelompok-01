@@ -37,10 +37,15 @@ class MahasiswaSecurityAccessTest extends TestCase
     use RefreshDatabase;
 
     protected User $dosen;
+
     protected User $mahasiswaTerdaftar;
+
     protected User $mahasiswaSekelas;
+
     protected User $mahasiswaLain;
+
     protected Course $courseEnrolled;
+
     protected Course $courseLain;
 
     protected function setUp(): void
@@ -70,8 +75,8 @@ class MahasiswaSecurityAccessTest extends TestCase
         // 5. Course Enrolled (Mata Kuliah Utama)
         $this->courseEnrolled = Course::factory()->create([
             'lecturer_id' => $this->dosen->id,
-            'status'      => 'active',
-            'name'        => 'Pemrograman Web Enrolled',
+            'status' => 'active',
+            'name' => 'Pemrograman Web Enrolled',
         ]);
         $this->courseEnrolled->students()->attach([
             $this->mahasiswaTerdaftar->id,
@@ -81,8 +86,8 @@ class MahasiswaSecurityAccessTest extends TestCase
         // 6. Course Lain (Mata Kuliah Terpisah)
         $this->courseLain = Course::factory()->create([
             'lecturer_id' => $this->dosen->id,
-            'status'      => 'active',
-            'name'        => 'Basis Data Terisolasi',
+            'status' => 'active',
+            'name' => 'Basis Data Terisolasi',
         ]);
         $this->courseLain->students()->attach($this->mahasiswaLain->id, ['enrolled_at' => now()]);
     }
@@ -130,9 +135,9 @@ class MahasiswaSecurityAccessTest extends TestCase
     public function test_mahasiswa_tidak_terdaftar_ditolak_melihat_detail_materi_kelas_lain(): void
     {
         $material = Material::factory()->create([
-            'course_id'   => $this->courseEnrolled->id,
+            'course_id' => $this->courseEnrolled->id,
             'uploaded_by' => $this->dosen->id,
-            'title'       => 'Materi Kuliah Rahasia',
+            'title' => 'Materi Kuliah Rahasia',
         ]);
 
         $response = $this->actingAs($this->mahasiswaLain)
@@ -144,14 +149,14 @@ class MahasiswaSecurityAccessTest extends TestCase
     public function test_mahasiswa_tidak_terdaftar_ditolak_mengunduh_berkas_materi_kelas_lain(): void
     {
         Storage::fake('local');
-        $filePath = 'materials/courses/' . $this->courseEnrolled->id . '/slide.pdf';
+        $filePath = 'materials/courses/'.$this->courseEnrolled->id.'/slide.pdf';
         Storage::disk('local')->put($filePath, 'PDF Content');
 
         $material = Material::factory()->create([
-            'course_id'     => $this->courseEnrolled->id,
-            'uploaded_by'   => $this->dosen->id,
-            'type'          => 'file',
-            'file_path'     => $filePath,
+            'course_id' => $this->courseEnrolled->id,
+            'uploaded_by' => $this->dosen->id,
+            'type' => 'file',
+            'file_path' => $filePath,
             'original_name' => 'slide.pdf',
         ]);
 
@@ -183,7 +188,7 @@ class MahasiswaSecurityAccessTest extends TestCase
     {
         $assignment = Assignment::factory()->active()->create([
             'course_id' => $this->courseEnrolled->id,
-            'title'     => 'Tugas Proyek Akhir',
+            'title' => 'Tugas Proyek Akhir',
         ]);
 
         $response = $this->actingAs($this->mahasiswaLain)
@@ -240,7 +245,7 @@ class MahasiswaSecurityAccessTest extends TestCase
         $response->assertStatus(403);
         $this->assertDatabaseMissing('submissions', [
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswaLain->id,
+            'user_id' => $this->mahasiswaLain->id,
         ]);
     }
 
@@ -253,14 +258,14 @@ class MahasiswaSecurityAccessTest extends TestCase
         // Submission milik Budi
         Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswaTerdaftar->id,
+            'user_id' => $this->mahasiswaTerdaftar->id,
             'original_name' => 'jawaban_tugas_budi.pdf',
         ]);
 
         // Submission milik Cici (teman sekelas)
         Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswaSekelas->id,
+            'user_id' => $this->mahasiswaSekelas->id,
             'original_name' => 'jawaban_tugas_cici.pdf',
         ]);
 
@@ -287,8 +292,8 @@ class MahasiswaSecurityAccessTest extends TestCase
 
         $submissionBudi = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswaTerdaftar->id,
-            'note'          => 'Submission Asli Milik Budi',
+            'user_id' => $this->mahasiswaTerdaftar->id,
+            'note' => 'Submission Asli Milik Budi',
         ]);
 
         // Cici (teman sekelas) mencoba melihat detail submission Budi
@@ -305,13 +310,13 @@ class MahasiswaSecurityAccessTest extends TestCase
             'course_id' => $this->courseEnrolled->id,
         ]);
 
-        $fakePath = 'submissions/' . $assignment->id . '/jawaban_budi.pdf';
+        $fakePath = 'submissions/'.$assignment->id.'/jawaban_budi.pdf';
         Storage::disk('local')->put($fakePath, 'Isi rahasia lembar jawaban Budi');
 
         $submissionBudi = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswaTerdaftar->id,
-            'file_path'     => $fakePath,
+            'user_id' => $this->mahasiswaTerdaftar->id,
+            'file_path' => $fakePath,
             'original_name' => 'jawaban_budi.pdf',
         ]);
 
@@ -335,7 +340,7 @@ class MahasiswaSecurityAccessTest extends TestCase
 
         $submissionBudi = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswaTerdaftar->id,
+            'user_id' => $this->mahasiswaTerdaftar->id,
         ]);
 
         $response = $this->actingAs($this->mahasiswaSekelas)
@@ -352,8 +357,8 @@ class MahasiswaSecurityAccessTest extends TestCase
 
         $submissionBudi = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswaTerdaftar->id,
-            'note'          => 'Catatan Asli Budi',
+            'user_id' => $this->mahasiswaTerdaftar->id,
+            'note' => 'Catatan Asli Budi',
         ]);
 
         $response = $this->actingAs($this->mahasiswaSekelas)
@@ -363,11 +368,11 @@ class MahasiswaSecurityAccessTest extends TestCase
 
         $response->assertStatus(403);
         $this->assertDatabaseMissing('submissions', [
-            'id'   => $submissionBudi->id,
+            'id' => $submissionBudi->id,
             'note' => 'Catatan dibajak oleh Cici',
         ]);
         $this->assertDatabaseHas('submissions', [
-            'id'   => $submissionBudi->id,
+            'id' => $submissionBudi->id,
             'note' => 'Catatan Asli Budi',
         ]);
     }
@@ -386,14 +391,14 @@ class MahasiswaSecurityAccessTest extends TestCase
 
         $submissionBudi = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswaTerdaftar->id,
+            'user_id' => $this->mahasiswaTerdaftar->id,
         ]);
 
         Grade::factory()->create([
             'submission_id' => $submissionBudi->id,
-            'graded_by'     => $this->dosen->id,
-            'score'         => 98,
-            'feedback'      => 'Sempurna Budi!',
+            'graded_by' => $this->dosen->id,
+            'score' => 98,
+            'feedback' => 'Sempurna Budi!',
         ]);
 
         // Cici mencoba mengintip nilai Budi via URL endpoint grades
@@ -422,9 +427,9 @@ class MahasiswaSecurityAccessTest extends TestCase
         $notificationId = Str::uuid()->toString();
 
         $this->mahasiswaTerdaftar->notifications()->create([
-            'id'      => $notificationId,
-            'type'    => AssignmentPublishedNotification::class,
-            'data'    => ['message' => 'Tugas baru telah diumumkan.'],
+            'id' => $notificationId,
+            'type' => AssignmentPublishedNotification::class,
+            'data' => ['message' => 'Tugas baru telah diumumkan.'],
             'read_at' => null,
         ]);
 

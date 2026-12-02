@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -32,7 +33,7 @@ class StoreSubmissionRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -51,8 +52,8 @@ class StoreSubmissionRequest extends FormRequest
     {
         return [
             'file.required' => 'Berkas tugas wajib diunggah.',
-            'file.file'     => 'Berkas harus berupa file yang valid.',
-            'file.max'      => 'Ukuran berkas tidak boleh melebihi 20MB.',
+            'file.file' => 'Berkas harus berupa file yang valid.',
+            'file.max' => 'Ukuran berkas tidak boleh melebihi 20MB.',
         ];
     }
 }

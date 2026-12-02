@@ -1,12 +1,14 @@
 # Dokumentasi REST API — KampusLMS (Minggu 6)
 
-Dokumentasi resmi REST API KampusLMS berbasis Laravel 12 dan Laravel Sanctum sesuai dengan kontrak spesifikasi `spek-week6.md` dan `implementation-plan.md`.
+Dokumentasi resmi REST API KampusLMS berbasis Laravel 12 dan Laravel Sanctum sesuai dengan kontrak spesifikasi `Modul/spek-week6.md`.
 
 ---
 
 ## 1. Ringkasan Arsitektur & Aturan Global
 
-- **Base URL:** `http://localhost:8000/api/v1` (atau domain lokal: `http://kampuslms.test/api/v1`)
+- **Base URL:**
+  - **Produksi:** `https://kampuslms-kelompok-01-production.up.railway.app/api/v1`
+  - **Lokal:** `http://localhost:8000/api/v1` (atau `http://kampuslms.test/api/v1`)
 - **Autentikasi:** Laravel Sanctum via `Bearer Token` pada HTTP Header `Authorization`.
 - **Format Header Request Wajib:**
   ```http
@@ -73,7 +75,7 @@ Data pengguna berikut tersedia secara *default* dari `DemoAccountSeeder` dan `Ka
 | `dosen` | Dr. Budi Santoso | `dosen@kampuslms.test` | `password` | `1980010001` | Dosen pengampu demo |
 | `dosen` | Prof. Siti Rahayu | `dosen2@kampuslms.test` | `password` | `1975020002` | Dosen lain (untuk uji IDOR / 403) |
 | `mahasiswa` | Andi Pratama | `mahasiswa@kampuslms.test` | `password` | `2401010001` | Mahasiswa terdaftar demo |
-| `mahasiswa` | Siti Nurhaliza | `siti@kampuslms.test` | `password` | `2401010002` | Mahasiswa lain |
+| `mahasiswa` | Siti Nurhaliza | `mahasiswa2@kampuslms.test` | `password` | `2401010002` | Mahasiswa lain |
 
 ---
 
@@ -93,6 +95,7 @@ Data pengguna berikut tersedia secara *default* dari `DemoAccountSeeder` dan `Ka
 | `DELETE` | `/api/v1/assignments/{id}` | Dosen Pemilik | `AssignmentController@destroy` |
 | `GET` | `/api/v1/assignments/{id}/submissions` | Dosen Pemilik | `AssignmentSubmissionController@index` |
 | `POST` | `/api/v1/assignments/{id}/submissions` | Mahasiswa Terdaftar di MK | `AssignmentSubmissionController@store` |
+| `GET` | `/api/v1/submissions/{id}` | Pemilik Submission / Dosen Pengampu (`SubmissionPolicy::view`) | `AssignmentSubmissionController@show` |
 | `PUT` | `/api/v1/submissions/{id}/grade` | Dosen Pemilik (Upsert) | `SubmissionGradeController@update` |
 | `GET` | `/api/v1/notifications` | Terotentikasi (`auth:sanctum`) | `NotificationController@index` |
 | `POST` | `/api/v1/notifications/{id}/read` | Terotentikasi (Pemilik notifikasi) | `NotificationController@markAsRead` |
@@ -742,6 +745,56 @@ curl -X POST http://localhost:8000/api/v1/assignments/1/submissions \
 
 ---
 
+#### 4.5.3 Detail Pengumpulan Tugas (Cek Kepemilikan / Anti-IDOR)
+- **Method:** `GET`
+- **URI:** `/api/v1/submissions/{id}`
+- **Akses:** Pemilik Submission (`mahasiswa` yang mengumpulkan) atau Dosen Pengampu mata kuliah terkait (diverifikasi lewat `Gate::authorize('view', $submission)` pada `SubmissionPolicy`).
+- **Path Parameters:**
+  - `id` (integer): ID Submission.
+- **Contoh Request (`curl`):**
+```bash
+curl -X GET http://localhost:8000/api/v1/submissions/2 \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer 3|mahasiswatoken12345..."
+```
+
+- **Contoh Response Sukses (`200 OK`):**
+```json
+{
+  "data": {
+    "id": 2,
+    "assignment_id": 1,
+    "user_id": 4,
+    "file_path": "submissions/randomstring_tugas1_andi.pdf",
+    "original_name": "tugas1_andi.pdf",
+    "file_size": 204800,
+    "note": "Berikut pengumpulan tugas 1 saya Pak.",
+    "submitted_at": "2026-10-05T14:30:00.000000Z",
+    "is_late": false,
+    "student": {
+      "id": 4,
+      "name": "Andi Pratama",
+      "email": "mahasiswa@kampuslms.test",
+      "role": "mahasiswa",
+      "nim_nip": "2401010001",
+      "created_at": "2026-10-05T10:00:00.000000Z"
+    },
+    "grade": null,
+    "created_at": "2026-10-05T14:30:00.000000Z",
+    "updated_at": "2026-10-05T14:30:00.000000Z"
+  }
+}
+```
+
+- **Contoh Response Gagal Otorisasi / IDOR (`403 Forbidden`):**
+```json
+{
+  "message": "Anda tidak memiliki akses ke sumber daya ini."
+}
+```
+
+---
+
 ### 4.6 Modul Penilaian Tugas (Grades)
 
 ---
@@ -846,7 +899,7 @@ curl -X GET "http://localhost:8000/api/v1/notifications" \
   "data": [
     {
       "id": "7b8f9e12-3456-4abc-9def-1234567890ab",
-      "type": "App\\Notifications\\NewAssignmentNotification",
+      "type": "App\\Notifications\\AssignmentPublishedNotification",
       "data": {
         "title": "Tugas Baru Tersedia",
         "message": "Dosen telah menambahkan Tugas 1: Integrasi REST API Sanctum."
@@ -884,7 +937,7 @@ curl -X POST "http://localhost:8000/api/v1/notifications/7b8f9e12-3456-4abc-9def
 {
   "data": {
     "id": "7b8f9e12-3456-4abc-9def-1234567890ab",
-    "type": "App\\Notifications\\NewAssignmentNotification",
+    "type": "App\\Notifications\\AssignmentPublishedNotification",
     "data": {
       "title": "Tugas Baru Tersedia",
       "message": "Dosen telah menambahkan Tugas 1: Integrasi REST API Sanctum."

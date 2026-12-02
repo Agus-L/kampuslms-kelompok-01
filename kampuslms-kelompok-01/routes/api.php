@@ -1,18 +1,17 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Api\V1\AssignmentController;
 // ──────────────────────────────────────────────────────
 // Import Controller — API V1 (Courses & Assignments)
 // ──────────────────────────────────────────────────────
-use App\Http\Controllers\Api\V1\AuthController;
-use App\Http\Controllers\Api\V1\CourseController;
-use App\Http\Controllers\Api\V1\CourseAssignmentController;
-use App\Http\Controllers\Api\V1\AssignmentController;
-use App\Http\Controllers\Api\V1\CourseMaterialController;
 use App\Http\Controllers\Api\V1\AssignmentSubmissionController;
-use App\Http\Controllers\Api\V1\SubmissionGradeController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CourseAssignmentController;
+use App\Http\Controllers\Api\V1\CourseController;
+use App\Http\Controllers\Api\V1\CourseMaterialController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\SubmissionGradeController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------

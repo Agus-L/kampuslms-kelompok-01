@@ -1,49 +1,43 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Admin\EnrollmentController as AdminEnrollmentController;
 // ──────────────────────────────────────────────────────
 // Import Controller — Auth
 // ──────────────────────────────────────────────────────
+use App\Http\Controllers\Admin\TranscriptController as AdminTranscriptController;
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\PasswordResetController;
-
 // ──────────────────────────────────────────────────────
 // Import Controller — Umum
 // ──────────────────────────────────────────────────────
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\CourseController as AdminCourseController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\NotificationController;
-use App\Livewire\Courses\CourseList;
-
 // ──────────────────────────────────────────────────────
 // Import Controller — Admin
 // ──────────────────────────────────────────────────────
-use App\Http\Controllers\UserController              as AdminUserController;
-use App\Http\Controllers\CourseController             as AdminCourseController;
-use App\Http\Controllers\Admin\EnrollmentController  as AdminEnrollmentController;
-use App\Http\Controllers\Admin\TranscriptController  as AdminTranscriptController;
-
+use App\Http\Controllers\Dosen\AssignmentController as DosenAssignmentController;
+use App\Http\Controllers\Dosen\CourseController as DosenCourseController;
+use App\Http\Controllers\Dosen\EnrollmentController as DosenEnrollmentController;
+use App\Http\Controllers\Dosen\GradeController as DosenGradeController;
 // ──────────────────────────────────────────────────────
 // Import Controller — Dosen
 // ──────────────────────────────────────────────────────
-use App\Http\Controllers\Dosen\CourseController      as DosenCourseController;
-use App\Http\Controllers\Dosen\MaterialController    as DosenMaterialController;
-use App\Http\Controllers\Dosen\AssignmentController  as DosenAssignmentController;
-use App\Http\Controllers\Dosen\SubmissionController  as DosenSubmissionController;
-use App\Http\Controllers\Dosen\GradeController       as DosenGradeController;
-use App\Http\Controllers\Dosen\EnrollmentController  as DosenEnrollmentController;
-use App\Http\Controllers\Dosen\TranscriptController  as DosenTranscriptController;
-
+use App\Http\Controllers\Dosen\MaterialController as DosenMaterialController;
+use App\Http\Controllers\Dosen\SubmissionController as DosenSubmissionController;
+use App\Http\Controllers\Dosen\TranscriptController as DosenTranscriptController;
+use App\Http\Controllers\Mahasiswa\AssignmentController as MahasiswaAssignmentController;
+use App\Http\Controllers\Mahasiswa\CourseController as MahasiswaCourseController;
+use App\Http\Controllers\Mahasiswa\GradeController as MahasiswaGradeController;
+use App\Http\Controllers\Mahasiswa\MaterialController as MahasiswaMaterialController;
 // ──────────────────────────────────────────────────────
 // Import Controller — Mahasiswa
 // ──────────────────────────────────────────────────────
-use App\Http\Controllers\Mahasiswa\CourseController     as MahasiswaCourseController;
-use App\Http\Controllers\Mahasiswa\MaterialController   as MahasiswaMaterialController;
-use App\Http\Controllers\Mahasiswa\AssignmentController as MahasiswaAssignmentController;
 use App\Http\Controllers\Mahasiswa\SubmissionController as MahasiswaSubmissionController;
-use App\Http\Controllers\Mahasiswa\GradeController      as MahasiswaGradeController;
 use App\Http\Controllers\Mahasiswa\TranscriptController as MahasiswaTranscriptController;
-
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\UserController as AdminUserController;
+use App\Livewire\Courses\CourseList;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -98,7 +92,6 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-
 // ══════════════════════════════════════════════════════
 // Semua route di bawah ini memerlukan login (auth)
 // ══════════════════════════════════════════════════════
@@ -121,7 +114,6 @@ Route::middleware(['auth:sanctum,web'])->group(function () {
 
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])
         ->name('notifications.mark-all-read');
-
 
     // ──────────────────────────────────────────────────
     // GRUP 2 — Admin
@@ -155,7 +147,6 @@ Route::middleware(['auth:sanctum,web'])->group(function () {
                 ->name('users.transcript.export.pdf');
         });
 
-
     // ──────────────────────────────────────────────────
     // GRUP 3 — Dosen
     // Middleware : role:dosen
@@ -169,9 +160,9 @@ Route::middleware(['auth:sanctum,web'])->group(function () {
     Route::middleware('role:dosen')
         ->prefix('dosen')
         ->name('dosen.')
-        ->scopeBindings()   
+        ->scopeBindings()
         ->group(function () {
-                // Mata kuliah yang diampu — hanya lihat
+            // Mata kuliah yang diampu — hanya lihat
             Route::resource('courses', DosenCourseController::class)
                 ->only(['index', 'show']);
 
@@ -225,7 +216,6 @@ Route::middleware(['auth:sanctum,web'])->group(function () {
             Route::get('courses/{course}/students/{student}/transcript/export/pdf', [DosenTranscriptController::class, 'exportPdf'])
                 ->name('courses.students.transcript.export.pdf');
         });
-
 
     // ──────────────────────────────────────────────────
     // GRUP 4 — Mahasiswa

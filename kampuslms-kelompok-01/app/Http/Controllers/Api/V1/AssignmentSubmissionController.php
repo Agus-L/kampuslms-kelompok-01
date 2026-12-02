@@ -9,6 +9,7 @@ use App\Http\Resources\V1\SubmissionResource;
 use App\Models\Assignment;
 use App\Models\Submission;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -81,7 +82,7 @@ class AssignmentSubmissionController extends Controller
         $file = $request->file('file');
         $path = $file->store('submissions', 'public');
 
-        $submission = new Submission();
+        $submission = new Submission;
         $submission->assignment_id = $assignment->id;
         $submission->user_id = $user->id;
         $submission->file_path = $path;
@@ -106,7 +107,7 @@ class AssignmentSubmissionController extends Controller
     {
         $submission->load(['student', 'grade.grader', 'assignment.course']);
 
-        \Illuminate\Support\Facades\Gate::authorize('view', $submission);
+        Gate::authorize('view', $submission);
 
         return new SubmissionResource($submission);
     }

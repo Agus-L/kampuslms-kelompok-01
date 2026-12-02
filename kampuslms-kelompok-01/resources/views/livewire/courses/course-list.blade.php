@@ -69,10 +69,10 @@
             {{-- Filter Status Realtime --}}
             <select wire:model.live="status" class="filter-select" aria-label="Filter status">
                 <option value="">Semua Status</option>
-                <option value="active">Active (Aktif)</option>
+                <option value="active">Aktif</option>
                 @if(!auth()->check() || auth()->user()->role !== 'mahasiswa')
-                <option value="draft">Draft (Konsep)</option>
-                <option value="archived">Archived (Arsip)</option>
+                <option value="draft">Draft</option>
+                <option value="archived">Diarsipkan</option>
                 @endif
             </select>
 
@@ -132,7 +132,7 @@
                             📖 {{ $course->code }}
                         </span>
                         <span class="course-status course-status-{{ $course->status }}">
-                            {{ ucfirst($course->status) }}
+                            {{ $course->status === 'active' ? 'Aktif' : ($course->status === 'draft' ? 'Draft' : 'Diarsipkan') }}
                         </span>
                     </div>
 

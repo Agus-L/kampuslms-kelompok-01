@@ -23,17 +23,17 @@ class AssignmentResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'           => $this->id,
-            'course_id'    => $this->course_id,
-            'title'        => $this->title,
+            'id' => $this->id,
+            'course_id' => $this->course_id,
+            'title' => $this->title,
             'instructions' => $this->instructions,
-            'due_at'       => $this->due_at,
-            'max_score'    => $this->max_score,
-            'allow_late'   => $this->allow_late,
-            'status'       => $this->status,
-            'created_by'   => $this->created_by,
-            'created_at'   => $this->created_at,
-            'updated_at'   => $this->updated_at,
+            'due_at' => $this->due_at,
+            'max_score' => $this->max_score,
+            'allow_late' => $this->allow_late,
+            'status' => $this->status,
+            'created_by' => $this->created_by,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

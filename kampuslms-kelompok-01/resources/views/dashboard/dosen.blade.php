@@ -118,7 +118,7 @@
                                         <div style="font-size: 0.78rem; color: var(--text-muted);">{{ $sub->assignment->course->name ?? '' }}</div>
                                     </td>
                                     <td style="padding: 0.75rem; color: var(--text-muted); font-size: 0.82rem;">
-                                        {{ $sub->submitted_at ? $sub->submitted_at->format('d M Y, H:i') : '-' }}
+                                        {{ $sub->submitted_at ? $sub->submitted_at->format('d M Y, H:i') . ' WITA' : '-' }}
                                     </td>
                                     <td style="padding: 0.75rem;">
                                         <span style="padding: 0.2rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3);">
