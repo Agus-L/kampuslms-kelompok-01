@@ -107,8 +107,8 @@
                     :dashed="true"
                 />
             @else
-                <div style="overflow-x: auto; border-radius: 0.5rem;">
-                    <table style="width: 100%; border-collapse: collapse;">
+                <div style="overflow-x: auto; border-radius: 0.5rem; -webkit-overflow-scrolling: touch;">
+                    <table style="width: 100%; min-width: 680px; border-collapse: collapse;">
                         <thead>
                             <tr style="background: rgba(99, 102, 241, 0.08);">
                                 <th style="padding: 0.85rem 1rem; text-align: center; font-size: 0.78rem; font-weight: 700; color: var(--text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--card-border, #334155); width: 40px;">
@@ -166,15 +166,15 @@
                                     {{-- Status Pengumpulan --}}
                                     <td style="padding: 0.85rem 1rem; text-align: center;">
                                         @if(!$sub)
-                                            <span style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 9999px; background: rgba(100, 116, 139, 0.15); color: #64748b; font-weight: 600; white-space: nowrap;">
+                                            <span style="display: inline-block; font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 9999px; background: rgba(100, 116, 139, 0.15); color: #64748b; font-weight: 600; white-space: nowrap;">
                                                 Belum Mengumpulkan
                                             </span>
                                         @elseif($sub->is_late)
-                                            <span style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 9999px; background: rgba(248, 113, 113, 0.15); color: #f87171; font-weight: 600; white-space: nowrap;">
+                                            <span style="display: inline-block; font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 9999px; background: var(--btn-delete-bg, rgba(248, 113, 113, 0.15)); color: var(--btn-delete-color, #dc2626); font-weight: 700; white-space: nowrap;">
                                                 ⚠️ Terlambat
                                             </span>
                                         @else
-                                            <span style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 600; white-space: nowrap;">
+                                            <span style="display: inline-block; font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.15); color: var(--success, #10b981); font-weight: 700; white-space: nowrap;">
                                                 ✓ Tepat Waktu
                                             </span>
                                         @endif
@@ -185,7 +185,7 @@
                                         @if(!$sub)
                                             <span style="font-size: 0.85rem; color: var(--text-muted, #64748b);">—</span>
                                         @elseif(!$grade)
-                                            <span style="font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 9999px; background: rgba(234, 179, 8, 0.15); color: #eab308; font-weight: 600; white-space: nowrap;">
+                                            <span style="display: inline-block; font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 9999px; background: rgba(234, 179, 8, 0.15); color: var(--warning, #d97706); font-weight: 700; white-space: nowrap;">
                                                 Menunggu Penilaian
                                             </span>
                                         @else

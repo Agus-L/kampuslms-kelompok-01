@@ -68,7 +68,14 @@
             Kampus LMS
         </a>
 
-        <div class="nav-links">
+        {{-- Tombol Toggle Navigasi Mobile (Hamburger) --}}
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false">
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+            <span class="nav-toggle-bar"></span>
+        </button>
+
+        <div class="nav-links" id="nav-links">
             @if(auth()->check())
                 <a href="{{ route('dashboard') }}"
                    class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">

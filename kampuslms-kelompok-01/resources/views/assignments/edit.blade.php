@@ -44,7 +44,7 @@
                     @enderror
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+                <div class="form-row">
                     {{-- Deadline (due_at) --}}
                     <div class="form-group">
                         <label for="due_at" class="form-label">Tenggat Waktu <span class="required">*</span></label>
@@ -68,7 +68,7 @@
                     </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="form-row">
                     {{-- Status --}}
                     <div class="form-group">
                         <label for="status" class="form-label">Status Penugasan</label>
@@ -80,7 +80,7 @@
                     </div>
 
                     {{-- Pengumpulan Terlambat --}}
-                    <div class="form-group" style="display: flex; align-items: center; padding-top: 1.5rem;">
+                    <div class="form-group" style="display: flex; align-items: center;">
                         <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--text-main, #f8fafc);">
                             <input type="checkbox" name="allow_late" value="1" {{ old('allow_late', $assignment->allow_late) ? 'checked' : '' }}>
                             <span>Izinkan Pengumpulan Terlambat</span>
@@ -89,7 +89,7 @@
                 </div>
 
                 {{-- Actions --}}
-                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <div class="form-actions">
                     <a href="{{ route('dosen.courses.assignments.index', $assignment->course) }}" class="btn btn-secondary">
                         Batal
                     </a>

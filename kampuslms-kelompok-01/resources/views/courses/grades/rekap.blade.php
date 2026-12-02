@@ -111,7 +111,7 @@
                     :dashed="true"
                 />
             @else
-                <div style="overflow-x: auto; border-radius: 0.5rem;">
+                <div style="overflow-x: auto; border-radius: 0.5rem; -webkit-overflow-scrolling: touch;">
                     <table style="width: 100%; border-collapse: collapse; min-width: {{ 320 + ($assignments->count() * 130) }}px;">
                         <thead>
                             <tr style="background: rgba(99, 102, 241, 0.08);">
@@ -167,12 +167,12 @@
                                         <td style="padding: 0.85rem 0.75rem; text-align: center;">
                                             @if(!$sub)
                                                 {{-- Belum mengumpulkan --}}
-                                                <span style="font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; background: rgba(100, 116, 139, 0.15); color: #64748b; font-weight: 600;">
+                                                <span style="display: inline-block; white-space: nowrap; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; background: rgba(100, 116, 139, 0.15); color: #64748b; font-weight: 600;">
                                                     —
                                                 </span>
                                             @elseif(!$sub->grade)
                                                 {{-- Sudah mengumpulkan, tapi belum dinilai --}}
-                                                <span style="font-size: 0.72rem; padding: 0.2rem 0.5rem; border-radius: 9999px; background: rgba(234, 179, 8, 0.15); color: #eab308; font-weight: 600; white-space: nowrap;">
+                                                <span style="display: inline-block; font-size: 0.72rem; padding: 0.2rem 0.5rem; border-radius: 9999px; background: rgba(234, 179, 8, 0.15); color: var(--warning, #d97706); font-weight: 700; white-space: nowrap;">
                                                     Belum Dinilai
                                                 </span>
                                             @else
