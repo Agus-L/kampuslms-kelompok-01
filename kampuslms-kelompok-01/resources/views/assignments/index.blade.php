@@ -36,7 +36,7 @@
         @php
             $rolePrefix = auth()->user()->role === 'dosen' ? 'dosen' : 'mahasiswa';
         @endphp
-        <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--card-border, #334155); padding-bottom: 0.75rem;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--card-border, #334155); padding-bottom: 0.75rem;">
             <a href="{{ route($rolePrefix . '.courses.materials.index', $course) }}"
                style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1.1rem; border-radius: 0.5rem; font-weight: 600; font-size: 0.9rem; text-decoration: none; background: var(--card-bg, #1e293b); color: var(--text-muted, #94a3b8); border: 1px solid var(--card-border, #334155);">
                 📑 Materi Kuliah
@@ -98,7 +98,7 @@
                             </div>
                         </div>
 
-                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
                             @if(auth()->user()->role === 'dosen')
                                 <a href="{{ route('dosen.assignments.show', $assignment) }}" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.4rem 0.8rem;">
                                     Detail & Pengumpulan

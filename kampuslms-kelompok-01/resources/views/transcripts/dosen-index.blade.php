@@ -88,8 +88,8 @@
 
                 {{-- Tabel Mahasiswa --}}
                 @if(count($course['students']) > 0)
-                    <div style="overflow-x: auto;">
-                        <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                    <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                        <table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.85rem;">
                             <thead>
                                 <tr style="background: rgba(99,102,241,0.1); border-bottom: 1px solid var(--card-border, #334155);">
                                     <th style="padding: 0.6rem 0.8rem; text-align: left; color: var(--text-muted, #94a3b8); font-weight: 700; font-size: 0.75rem; text-transform: uppercase;">No</th>

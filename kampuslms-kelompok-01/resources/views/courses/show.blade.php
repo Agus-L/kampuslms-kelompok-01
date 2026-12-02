@@ -138,7 +138,7 @@
 
     {{-- ── Modul Materi Perkuliahan ── --}}
     <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 1rem; padding: 1.5rem; margin-top: 1.5rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
             <div>
                 <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.25rem 0;">
                     📑 Materi Kuliah
@@ -176,7 +176,7 @@
         @else
             <div style="display: grid; gap: 0.75rem;">
                 @foreach ($course->materials->take(5) as $material)
-                    <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 0.65rem; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; transition: border-color 0.2s;">
+                    <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 0.65rem; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; transition: border-color 0.2s;">
                         <div style="display: flex; align-items: center; gap: 0.75rem;">
                             <span style="font-size: 1.35rem;">{{ $material->type === 'link' ? '🔗' : '📄' }}</span>
                             <div>
@@ -224,7 +224,7 @@
             : $course->assignments;
     @endphp
     <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 1rem; padding: 1.5rem; margin-top: 1.5rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
             <div>
                 <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--text-main); margin: 0 0 0.25rem 0;">
                     📝 Daftar Penugasan
@@ -262,7 +262,7 @@
         @else
             <div style="display: grid; gap: 0.75rem;">
                 @foreach ($assignmentsList->take(5) as $assignment)
-                    <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 0.65rem; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="background: var(--bg); border: 1px solid var(--card-border); border-radius: 0.65rem; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
                         <div>
                             <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
                                 <h3 style="font-size: 0.98rem; font-weight: 700; color: var(--text-main); margin: 0;">

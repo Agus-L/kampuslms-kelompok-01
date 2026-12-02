@@ -1,5 +1,5 @@
 <x-layout :title="'Dashboard Mahasiswa — Kampus LMS'">
-    <div style="max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem;">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0.75rem 0;">
         
         {{-- ── Banner Sambutan ── --}}
         <div style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.2) 0%, rgba(79, 70, 229, 0.15) 100%); border: 1px solid var(--card-border); border-radius: 1rem; padding: 1.75rem 2rem; margin-bottom: 2rem;">
@@ -15,7 +15,7 @@
         </div>
 
         {{-- ── Statistik Utama Mahasiswa ── --}}
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
             
             <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 1rem; padding: 1.5rem; box-shadow: var(--card-shadow);">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
@@ -64,7 +64,7 @@
         </div>
 
         {{-- ── Grid 2 Kolom: Tugas Mendatang & Nilai Terkini ── --}}
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
             
             {{-- Kolom Kiri: Penugasan Mendatang --}}
             <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 1rem; padding: 1.5rem; box-shadow: var(--card-shadow);">
@@ -80,7 +80,7 @@
                             $sub = $mySubmissions->get($assign->id);
                         @endphp
                         <div style="padding: 1rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--card-border); border-radius: 0.65rem;">
-                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.4rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem;">
                                 <div>
                                     <div style="font-weight: 700; color: var(--text-main); font-size: 0.95rem;">
                                         <a href="{{ route('mahasiswa.assignments.show', $assign) }}" style="color: var(--text-main); text-decoration: none;" onmouseover="this.style.color='#818cf8'" onmouseout="this.style.color='var(--text-main)'">
@@ -93,11 +93,11 @@
                                 </div>
 
                                 @if ($sub)
-                                    <span style="padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3);">
+                                    <span style="display: inline-block; white-space: nowrap; padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; background: rgba(16, 185, 129, 0.15); color: var(--success, #10b981); border: 1px solid rgba(16, 185, 129, 0.3);">
                                         ✓ Sudah Dikumpulkan
                                     </span>
                                 @else
-                                    <span style="padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3);">
+                                    <span style="display: inline-block; white-space: nowrap; padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; background: rgba(245, 158, 11, 0.15); color: var(--warning, #d97706); border: 1px solid rgba(245, 158, 11, 0.3);">
                                         ⏳ Belum Dikumpulkan
                                     </span>
                                 @endif
@@ -143,7 +143,7 @@
                 <div style="display: flex; flex-direction: column; gap: 0.85rem;">
                     @forelse ($recentGrades as $grade)
                         <div style="padding: 1rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--card-border); border-radius: 0.65rem;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem;">
                                 <div>
                                     <div style="font-weight: 700; color: var(--text-main); font-size: 0.95rem;">
                                         {{ $grade->submission->assignment->title ?? 'Tugas' }}
@@ -178,7 +178,7 @@
                 📚 Kelas Kuliah Terdaftar
             </h2>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.25rem;">
                 @forelse ($enrolledCourses as $course)
                     <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 1rem; padding: 1.5rem; box-shadow: var(--card-shadow); display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
@@ -199,7 +199,7 @@
                         </div>
 
                         <div>
-                            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); padding-top: 0.75rem; border-top: 1px solid var(--card-border); margin-bottom: 1rem;">
+                            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--text-muted); padding-top: 0.75rem; border-top: 1px solid var(--card-border); margin-bottom: 1rem;">
                                 <span>📑 {{ $course->materials_count }} Materi</span>
                                 <span>📝 {{ $course->assignments_count }} Tugas</span>
                             </div>

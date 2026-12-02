@@ -61,10 +61,10 @@
                 <div id="file-upload-section" class="form-group" style="margin-bottom: 1.25rem;">
                     @if ($material->type === 'file' && $material->file_path)
                         <div style="padding: 0.85rem 1rem; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25); border-radius: 0.5rem; margin-bottom: 0.75rem;">
-                            <div style="display: flex; align-items: center; justify-content: space-between;">
-                                <div>
+                            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+                                <div style="min-width: 0; flex: 1 1 200px;">
                                     <span style="font-size: 0.8rem; color: var(--text-muted, #94a3b8); display: block; margin-bottom: 0.2rem;">Berkas saat ini:</span>
-                                    <span style="color: var(--text-main, #f8fafc); font-family: monospace; font-weight: 600;">
+                                    <span style="color: var(--text-main, #f8fafc); font-family: monospace; font-weight: 600; word-break: break-word;">
                                         📄 {{ $material->original_name }}
                                     </span>
                                     <span style="font-size: 0.8rem; color: var(--text-muted, #94a3b8); margin-left: 0.5rem;">
@@ -106,7 +106,7 @@
                 </div>
 
                 {{-- Actions --}}
-                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <div class="form-actions">
                     <a href="{{ route('dosen.courses.materials.index', $material->course) }}" class="btn btn-secondary">
                         Batal
                     </a>

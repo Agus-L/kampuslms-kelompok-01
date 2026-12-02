@@ -145,10 +145,43 @@ function setupDeleteModals() {
     });
 }
 
+// ── Responsive Navbar Toggle (Mobile) ──
+function setupNavToggle() {
+    const navToggle = document.getElementById('nav-toggle');
+    const navLinks = document.getElementById('nav-links');
+    if (!navToggle || !navLinks) return;
+
+    navToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = navLinks.classList.toggle('is-open');
+        navToggle.classList.toggle('is-active', isOpen);
+        navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    // Tutup menu jika pengguna mengklik di luar area navbar
+    document.addEventListener('click', (e) => {
+        if (!navToggle.contains(e.target) && !navLinks.contains(e.target) && navLinks.classList.contains('is-open')) {
+            navLinks.classList.remove('is-open');
+            navToggle.classList.remove('is-active');
+            navToggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    // Tutup menu saat menekan tombol Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && navLinks.classList.contains('is-open')) {
+            navLinks.classList.remove('is-open');
+            navToggle.classList.remove('is-active');
+            navToggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+}
+
 function initApp() {
     setupThemeToggle();
     setupUserFilter();
     setupDeleteModals();
+    setupNavToggle();
 }
 
 if (document.readyState === 'loading') {
