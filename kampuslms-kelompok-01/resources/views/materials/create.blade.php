@@ -86,7 +86,7 @@
                 </div>
 
                 {{-- Actions --}}
-                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <div class="form-actions">
                     <a href="{{ route('dosen.courses.materials.index', $course) }}" class="btn btn-secondary">
                         Batal
                     </a>

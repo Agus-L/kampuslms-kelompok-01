@@ -12,7 +12,7 @@
         </nav>
 
         <div style="max-width: 800px; margin: 0 auto;">
-            <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 1rem; padding: 2rem;">
+            <div class="form-card">
                 <div style="margin-bottom: 1.5rem;">
                     <span style="font-size: 0.8rem; font-weight: 700; color: #818cf8; background: rgba(99, 102, 241, 0.15); padding: 0.25rem 0.6rem; border-radius: 0.25rem;">
                         {{ $assignment->course->code }} — {{ $assignment->course->name }}
@@ -86,7 +86,7 @@
                         @enderror
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
                         <a href="{{ route('mahasiswa.assignments.show', $assignment) }}" class="btn btn-secondary">
                             Batal
                         </a>

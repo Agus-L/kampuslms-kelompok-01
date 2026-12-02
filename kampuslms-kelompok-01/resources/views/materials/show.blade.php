@@ -16,8 +16,8 @@
         </nav>
 
         {{-- Detail Header --}}
-        <div class="detail-header" style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 1rem; padding: 2rem; margin-bottom: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+        <div class="detail-header" style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 1rem; padding: 1.5rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
                 <div>
                     <span style="font-size: 0.8rem; font-weight: 700; color: #818cf8; background: rgba(99, 102, 241, 0.15); padding: 0.25rem 0.6rem; border-radius: 0.25rem;">
                         {{ $material->course->code }} — {{ $material->course->name }}
@@ -58,8 +58,8 @@
                     </a>
                 @else
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
-                        <div>
-                            <span style="color: var(--text-main, #f8fafc); font-family: monospace; font-weight: 600;">
+                        <div style="min-width: 0; flex: 1 1 200px;">
+                            <span style="color: var(--text-main, #f8fafc); font-family: monospace; font-weight: 600; word-break: break-word;">
                                 📄 {{ $material->original_name ?: $material->title . '.pdf' }}
                             </span>
                             @if ($material->file_size)

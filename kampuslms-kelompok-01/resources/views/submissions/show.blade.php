@@ -127,7 +127,7 @@
                             @method('PUT')
                         @endif
 
-                        <div style="display: grid; grid-template-columns: 200px 1fr; gap: 1.5rem; align-items: start; margin-bottom: 1.25rem;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 1.25rem; align-items: start; margin-bottom: 1.25rem;">
                             <div>
                                 <label for="score" style="display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-main); margin-bottom: 0.35rem;">
                                     Nilai / Skor (Maks: {{ $submission->assignment->max_score }}):

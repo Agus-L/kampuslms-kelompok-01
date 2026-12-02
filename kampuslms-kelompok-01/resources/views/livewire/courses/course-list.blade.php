@@ -52,7 +52,7 @@
     <div class="search-filter-bar">
         <div class="search-filter-form" style="display: flex; gap: 0.75rem; flex-wrap: wrap; width: 100%;">
             {{-- Input Pencarian Realtime --}}
-            <div class="search-input-wrapper" style="flex: 1; min-width: 260px; position: relative;">
+            <div class="search-input-wrapper" style="flex: 1; min-width: min(100%, 260px); position: relative;">
                 <span class="search-icon">🔍</span>
                 <input
                     type="text"

@@ -17,7 +17,7 @@
 
         {{-- Detail Header --}}
         <div class="detail-header" style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 1rem; padding: 2rem; margin-bottom: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
                 <div>
                     <span style="font-size: 0.8rem; font-weight: 700; color: #818cf8; background: rgba(99, 102, 241, 0.15); padding: 0.25rem 0.6rem; border-radius: 0.25rem;">
                         {{ $assignment->course->code }} — {{ $assignment->course->name }}
@@ -25,7 +25,7 @@
                     <h1 style="font-size: 1.75rem; font-weight: 800; color: var(--text-main, #f8fafc); margin: 0.5rem 0 0.25rem 0;">
                         {{ $assignment->title }}
                     </h1>
-                    <div style="display: flex; gap: 1rem; font-size: 0.85rem; color: var(--text-muted, #94a3b8); margin-top: 0.5rem;">
+                    <div style="display: flex; gap: 1rem; font-size: 0.85rem; color: var(--text-muted, #94a3b8); margin-top: 0.5rem; flex-wrap: wrap;">
                         <span>⏰ Tenggat Waktu: <strong style="color: #f87171;">{{ $assignment->due_at->format('d M Y, H:i') }} WITA</strong></span>
                         <span>•</span>
                         <span>🎯 Skor Maks: <strong>{{ $assignment->max_score }}</strong></span>
@@ -108,7 +108,7 @@
 
             {{-- Rekap Pengumpulan Dosen (Jika Dosen) --}}
             @if(auth()->user()->role === 'dosen')
-                <div style="margin-top: 1.5rem; padding: 1.25rem; background: rgba(255, 255, 255, 0.03); border-radius: 0.75rem; border: 1px solid var(--card-border, #334155); display: flex; justify-content: space-between; align-items: center;">
+                <div style="margin-top: 1.5rem; padding: 1.25rem; background: rgba(255, 255, 255, 0.03); border-radius: 0.75rem; border: 1px solid var(--card-border, #334155); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                     <div>
                         <div style="font-weight: 700; color: var(--text-main, #f8fafc);">Daftar Pengumpulan Mahasiswa</div>
                         <div style="font-size: 0.82rem; color: var(--text-muted, #94a3b8);">
