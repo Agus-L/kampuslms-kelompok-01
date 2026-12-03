@@ -139,4 +139,20 @@ class PaginationTest extends TestCase
         $submissions = $response->viewData('submissions');
         $this->assertInstanceOf(LengthAwarePaginator::class, $submissions);
     }
+
+    public function test_admin_enrollments_pagination_uses_custom_livewire_view_without_unstyled_tailwind_svg(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $dosen = User::factory()->create(['role' => 'dosen']);
+        $course = Course::factory()->create(['lecturer_id' => $dosen->id]);
+        User::factory()->count(20)->create(['role' => 'mahasiswa']);
+
+        $response = $this->actingAs($admin)->get(route('admin.courses.enrollments.index', $course));
+
+        $response->assertOk();
+        $response->assertSee('Menampilkan', false);
+        $response->assertSee('1–15', false);
+        $response->assertDontSee('Showing 1 to 15', false);
+        $response->assertDontSee('class="w-5 h-5"', false);
+    }
 }
