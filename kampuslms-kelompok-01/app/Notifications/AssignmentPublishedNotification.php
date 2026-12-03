@@ -84,7 +84,7 @@ class AssignmentPublishedNotification extends Notification implements ShouldQueu
             'title' => $this->assignment->title,
             'due_at' => $this->assignment->due_at?->toIso8601String(),
             'message' => "Tugas baru '{$this->assignment->title}' telah dipublikasikan di mata kuliah {$course->name}.",
-            'action_url' => route('mahasiswa.assignments.show', $this->assignment->id),
+            'action_url' => route('mahasiswa.assignments.show', $this->assignment->id, absolute: false),
         ];
     }
 

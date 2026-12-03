@@ -40,16 +40,23 @@
                         $data = $notification->data;
                         $actionUrl = $data['action_url'] ?? null;
 
-                        // Jika notifikasi memiliki assignment_id dan user adalah mahasiswa, arahkan langsung ke halaman detail tugas
-                        if (!empty($data['assignment_id']) && auth()->check() && auth()->user()->role === 'mahasiswa') {
-                            $actionUrl = route('mahasiswa.assignments.show', $data['assignment_id']);
+                        // Rekonstruksi URL langsung dari ID resource untuk mahasiswa agar kebal terhadap APP_URL tanpa skema di queue worker
+                        if (auth()->check() && auth()->user()->role === 'mahasiswa') {
+                            if (! empty($data['assignment_id'])) {
+                                $actionUrl = route('mahasiswa.assignments.show', $data['assignment_id'], false);
+                            } elseif (! empty($data['submission_id'])) {
+                                $actionUrl = route('mahasiswa.submissions.show', $data['submission_id'], false);
+                            }
                         }
 
                         if ($actionUrl) {
-                            $parsedPath = parse_url($actionUrl, PHP_URL_PATH);
-                            $parsedQuery = parse_url($actionUrl, PHP_URL_QUERY);
+                            $candidateUrl = (! str_starts_with($actionUrl, '/') && ! preg_match('#^https?://#i', $actionUrl))
+                                ? 'https://' . ltrim($actionUrl, '/')
+                                : $actionUrl;
+                            $parsedPath = parse_url($candidateUrl, PHP_URL_PATH);
+                            $parsedQuery = parse_url($candidateUrl, PHP_URL_QUERY);
                             if ($parsedPath) {
-                                $actionUrl = $parsedPath . ($parsedQuery ? '?' . $parsedQuery : '');
+                                $actionUrl = '/' . ltrim($parsedPath, '/') . ($parsedQuery ? '?' . $parsedQuery : '');
                             }
                         }
                     @endphp

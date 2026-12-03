@@ -124,5 +124,41 @@ class NotificationFeatureTest extends TestCase
         $this->assertArrayNotHasKey('feedback', $payload, 'Payload must not contain feedback');
         $this->assertArrayHasKey('assignment_title', $payload);
         $this->assertArrayHasKey('course_name', $payload);
+        $this->assertSame("/mahasiswa/submissions/{$submission->id}", $payload['action_url']);
+    }
+
+    public function test_notifications_page_normalizes_submission_and_schemeless_action_url(): void
+    {
+        $mahasiswa = User::factory()->create(['role' => 'mahasiswa']);
+
+        $mahasiswa->notifications()->create([
+            'id' => Str::uuid()->toString(),
+            'type' => SubmissionGradedNotification::class,
+            'data' => [
+                'course_name' => 'Basis Sistem',
+                'submission_id' => 7,
+                'message' => 'Hasil pengumpulan telah diperiksa oleh dosen.',
+                'action_url' => 'kampuslms-kelompok-01-production.up.railway.app/mahasiswa/submissions/7',
+            ],
+            'read_at' => null,
+        ]);
+
+        $mahasiswa->notifications()->create([
+            'id' => Str::uuid()->toString(),
+            'type' => SubmissionGradedNotification::class,
+            'data' => [
+                'course_name' => 'INSOS',
+                'message' => 'Notifikasi lama tanpa submission_id.',
+                'action_url' => 'kampuslms-kelompok-01-production.up.railway.app/mahasiswa/submissions/9',
+            ],
+            'read_at' => null,
+        ]);
+
+        $response = $this->actingAs($mahasiswa)->get('/notifications');
+
+        $response->assertOk();
+        $response->assertSee('href="/mahasiswa/submissions/7"', false);
+        $response->assertSee('href="/mahasiswa/submissions/9"', false);
+        $response->assertDontSee('href="kampuslms-kelompok-01-production.up.railway.app/', false);
     }
 }

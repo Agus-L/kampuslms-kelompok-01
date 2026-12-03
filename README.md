@@ -7,7 +7,7 @@ Aplikasi Portal Pembelajaran Terintegrasi (*Learning Management System*) untuk p
 
 ---
 
-##  Anggota
+## Anggota
 
 Tabel pembagian peran dan kontribusi di bawah ini disusun secara jujur mencerminkan riwayat repositori (`git shortlog`) serta tanggung jawab modul dari awal hingga perapian akhir (Minggu 15):
 
@@ -27,7 +27,7 @@ git shortlog -sn --no-merges
 
 ---
 
-##  Fitur
+## Fitur
 
 ### Wajib
 * **Role-Based Access Control (RBAC) & Keamanan:** Isolasi hak akses peran **Admin**, **Dosen**, dan **Mahasiswa** memakai middleware `role`, Laravel Policies (`CoursePolicy`, `MaterialPolicy`, `AssignmentPolicy`, `SubmissionPolicy`, `GradePolicy`), serta *query scoping*.
@@ -105,7 +105,7 @@ Gunakan akun pra-konfigurasi dari *seeder* (`KampusLMSSeeder`) berikut untuk men
 
 ---
 
-##  Menjalankan Test
+## Menjalankan Test
 
 ```bash
 cd kampuslms-kelompok-01

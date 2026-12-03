@@ -25,6 +25,11 @@ class EnrollStudentList extends Component
         $this->course = $course;
     }
 
+    public function paginationView(): string
+    {
+        return 'components.livewire-pagination';
+    }
+
     public function updatedSearch(): void
     {
         $this->resetPage();
