@@ -128,9 +128,6 @@
                    onmouseout="this.style.background='#1d4ed8'; this.style.borderColor='#1e40af'; this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(29, 78, 216, 0.25)';">
                     📊 Nilai Saya →
                 </a>
-                <a href="{{ route('mahasiswa.transcript.index') }}" class="btn" style="padding: 0.6rem 1.25rem; font-size: 0.88rem; font-weight: 700; background: var(--card-bg); color: var(--text-main); border: 1px solid var(--card-border); border-radius: 0.5rem; text-decoration: none; box-shadow: var(--card-shadow); display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.2s ease;">
-                    📄 Transkrip Nilai (PDF)
-                </a>
             @endif
         </div>
     </div>
