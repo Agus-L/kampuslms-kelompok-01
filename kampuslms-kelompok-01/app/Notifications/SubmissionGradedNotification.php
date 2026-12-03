@@ -89,7 +89,7 @@ class SubmissionGradedNotification extends Notification implements ShouldQueue
             'assignment_title' => $assignment->title,
             'course_name' => $course->name,
             'message' => "Hasil pengumpulan '{$assignment->title}' pada mata kuliah {$course->name} telah diperiksa oleh dosen.",
-            'action_url' => route('mahasiswa.submissions.show', $submission->id),
+            'action_url' => route('mahasiswa.submissions.show', $submission->id, absolute: false),
         ];
     }
 
