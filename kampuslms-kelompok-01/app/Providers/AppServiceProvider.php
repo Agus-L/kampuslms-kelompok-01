@@ -2,20 +2,14 @@
 
 namespace App\Providers;
 
-use App\Events\AssignmentPublished;
-use App\Events\SubmissionGraded;
-use App\Listeners\SendAssignmentPublishedNotification;
-use App\Listeners\SendSubmissionGradedNotification;
 use App\Policies\TranscriptPolicy;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\ServiceProvider;
-
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -39,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Mencegah N+1 Query secara otomatis di lingkungan non-produksi (Minggu 11)
         // Di lokal/testing akan melempar exception jika ada relasi yang diakses tanpa eager loading
-        Model::preventLazyLoading(! app()->isProduction()); // 
+        Model::preventLazyLoading(! app()->isProduction()); //
 
         // Rate limiting umum: 60/menit per user/IP
         RateLimiter::for('api', function (Request $request) {

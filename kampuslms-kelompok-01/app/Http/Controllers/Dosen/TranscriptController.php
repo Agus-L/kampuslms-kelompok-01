@@ -33,13 +33,13 @@ class TranscriptController extends Controller
      */
     public function index(Request $request)
     {
-        /** @var \App\Models\User $lecturer */
+        /** @var User $lecturer */
         $lecturer = auth()->user();
 
         $data = $this->transcriptService->getLecturerCoursesData($lecturer);
 
         if ($request->wantsJson()) {
-            return response()->json($data);// bug temuan kel 9
+            return response()->json($data); // bug temuan kel 9
         }
 
         return view('transcripts.dosen-index', $data);
@@ -52,11 +52,11 @@ class TranscriptController extends Controller
      */
     public function exportAllPdf(Request $request)
     {
-        /** @var \App\Models\User $lecturer */
+        /** @var User $lecturer */
         $lecturer = auth()->user();
 
-        $data     = $this->transcriptService->getLecturerCoursesData($lecturer);
-        $filename = 'Laporan_Transkrip_Pengampu_' . str_replace(' ', '_', $lecturer->name) . '.pdf';
+        $data = $this->transcriptService->getLecturerCoursesData($lecturer);
+        $filename = 'Laporan_Transkrip_Pengampu_'.str_replace(' ', '_', $lecturer->name).'.pdf';
 
         if (class_exists(Pdf::class)) {
             $pdf = Pdf::loadView('transcripts.dosen-pdf', $data)
@@ -70,9 +70,9 @@ class TranscriptController extends Controller
         }
 
         return response()->json([
-            'status'   => 'success',
+            'status' => 'success',
             'filename' => $filename,
-            'data'     => $data,
+            'data' => $data,
         ]);
     }
 
@@ -95,10 +95,10 @@ class TranscriptController extends Controller
         }
 
         return view('transcripts.course', [
-            'data'    => $data,
-            'course'  => $course,
+            'data' => $data,
+            'course' => $course,
             'student' => $student,
-            'type'    => 'course',
+            'type' => 'course',
         ]);
     }
 
@@ -129,9 +129,9 @@ class TranscriptController extends Controller
 
         if ($request->wantsJson()) {
             return response()->json([
-                'status'   => 'success',
+                'status' => 'success',
                 'filename' => $filename,
-                'data'     => $data,
+                'data' => $data,
             ]);
         }
 
@@ -140,10 +140,9 @@ class TranscriptController extends Controller
         }
 
         return response()->json([
-            'status'   => 'success',
+            'status' => 'success',
             'filename' => $filename,
-            'data'     => $data,
+            'data' => $data,
         ]);
     }
 }
-

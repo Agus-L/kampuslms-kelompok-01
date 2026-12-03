@@ -3,9 +3,9 @@
 namespace App\Livewire\Courses;
 
 use App\Models\Course;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\Attributes\Url;
 
 class CourseList extends Component
 {
@@ -51,10 +51,10 @@ class CourseList extends Component
             ->withCount(['materials', 'assignments'])
             ->when($this->search !== '', function ($q) {
                 $q->where(function ($sub) {
-                    $sub->where('name', 'like', '%' . $this->search . '%')
-                        ->orWhere('code', 'like', '%' . $this->search . '%')
+                    $sub->where('name', 'like', '%'.$this->search.'%')
+                        ->orWhere('code', 'like', '%'.$this->search.'%')
                         ->orWhereHas('lecturer', function ($lq) {
-                            $lq->where('name', 'like', '%' . $this->search . '%');
+                            $lq->where('name', 'like', '%'.$this->search.'%');
                         });
                 });
             })
@@ -66,15 +66,15 @@ class CourseList extends Component
         $courses = $query->paginate($this->perPage);
 
         $stats = [
-            'total'    => Course::count(),
-            'active'   => Course::where('status', 'active')->count(),
-            'draft'    => Course::where('status', 'draft')->count(),
+            'total' => Course::count(),
+            'active' => Course::where('status', 'active')->count(),
+            'draft' => Course::where('status', 'draft')->count(),
             'archived' => Course::where('status', 'archived')->count(),
         ];
 
         return view('livewire.courses.course-list', [
             'courses' => $courses,
-            'stats'   => $stats,
+            'stats' => $stats,
         ]);
     }
 }

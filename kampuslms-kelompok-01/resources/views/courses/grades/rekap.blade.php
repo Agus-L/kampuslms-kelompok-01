@@ -20,13 +20,6 @@
             <span class="breadcrumb-current">Rekap Nilai</span>
         </nav>
 
-        {{-- Flash message --}}
-        @if (session('success'))
-            <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; padding: 0.85rem 1.25rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
-                ✓ {{ session('success') }}
-            </div>
-        @endif
-
         {{-- Header --}}
         <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 1rem; padding: 1.75rem; margin-bottom: 1.5rem;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
@@ -98,20 +91,27 @@
             </h2>
 
             @if($assignments->isEmpty())
-                <div style="text-align: center; padding: 2.5rem 1rem; background: var(--bg, #0f172a); border: 1px dashed var(--card-border, #334155); border-radius: 0.75rem; color: var(--text-muted, #94a3b8);">
-                    <div style="font-size: 2rem; margin-bottom: 0.35rem;">📋</div>
-                    <p style="margin: 0; font-size: 0.95rem;">Belum ada penugasan yang dibuat untuk mata kuliah ini.</p>
-                    <a href="{{ route('dosen.courses.assignments.index', $course) }}" style="display: inline-block; margin-top: 0.75rem; color: var(--primary-light, #818cf8); font-weight: 600; font-size: 0.88rem;">
-                        Buat tugas pertama →
-                    </a>
-                </div>
+                <x-empty-state
+                    icon="📋"
+                    title="Belum Ada Penugasan"
+                    message="Belum ada penugasan yang dibuat untuk mata kuliah ini sehingga matriks nilai belum tersedia."
+                    :actionUrl="route('dosen.courses.assignments.index', $course)"
+                    actionLabel="Buat Tugas Pertama →"
+                    :compact="true"
+                    :dashed="true"
+                />
             @elseif($students->isEmpty())
-                <div style="text-align: center; padding: 2.5rem 1rem; background: var(--bg, #0f172a); border: 1px dashed var(--card-border, #334155); border-radius: 0.75rem; color: var(--text-muted, #94a3b8);">
-                    <div style="font-size: 2rem; margin-bottom: 0.35rem;">👥</div>
-                    <p style="margin: 0; font-size: 0.95rem;">Belum ada mahasiswa yang terdaftar di mata kuliah ini.</p>
-                </div>
+                <x-empty-state
+                    icon="👥"
+                    title="Belum Ada Mahasiswa Terdaftar"
+                    message="Belum ada mahasiswa yang terdaftar di mata kuliah ini. Daftarkan mahasiswa terlebih dahulu agar rekap nilai dapat ditampilkan."
+                    :actionUrl="route('dosen.courses.enrollments.create', $course)"
+                    actionLabel="+ Daftarkan Mahasiswa"
+                    :compact="true"
+                    :dashed="true"
+                />
             @else
-                <div style="overflow-x: auto; border-radius: 0.5rem;">
+                <div style="overflow-x: auto; border-radius: 0.5rem; -webkit-overflow-scrolling: touch;">
                     <table style="width: 100%; border-collapse: collapse; min-width: {{ 320 + ($assignments->count() * 130) }}px;">
                         <thead>
                             <tr style="background: rgba(99, 102, 241, 0.08);">
@@ -167,12 +167,12 @@
                                         <td style="padding: 0.85rem 0.75rem; text-align: center;">
                                             @if(!$sub)
                                                 {{-- Belum mengumpulkan --}}
-                                                <span style="font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; background: rgba(100, 116, 139, 0.15); color: #64748b; font-weight: 600;">
+                                                <span style="display: inline-block; white-space: nowrap; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 9999px; background: rgba(100, 116, 139, 0.15); color: #64748b; font-weight: 600;">
                                                     —
                                                 </span>
                                             @elseif(!$sub->grade)
                                                 {{-- Sudah mengumpulkan, tapi belum dinilai --}}
-                                                <span style="font-size: 0.72rem; padding: 0.2rem 0.5rem; border-radius: 9999px; background: rgba(234, 179, 8, 0.15); color: #eab308; font-weight: 600; white-space: nowrap;">
+                                                <span style="display: inline-block; font-size: 0.72rem; padding: 0.2rem 0.5rem; border-radius: 9999px; background: rgba(234, 179, 8, 0.15); color: var(--warning, #d97706); font-weight: 700; white-space: nowrap;">
                                                     Belum Dinilai
                                                 </span>
                                             @else

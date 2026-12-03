@@ -29,8 +29,8 @@ class PasswordResetController extends Controller
             'email' => 'required|email|exists:users,email',
         ], [
             'email.required' => 'Alamat email wajib diisi.',
-            'email.email'    => 'Format alamat email tidak valid.',
-            'email.exists'   => 'Alamat email tidak terdaftar di sistem KampusLMS.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.exists' => 'Alamat email tidak terdaftar di sistem KampusLMS.',
         ]);
 
         $plainToken = Str::random(60);
@@ -38,7 +38,7 @@ class PasswordResetController extends Controller
         DB::table('password_reset_tokens')->updateOrInsert(
             ['email' => $request->email],
             [
-                'token'      => Hash::make($plainToken),
+                'token' => Hash::make($plainToken),
                 'created_at' => now(),
             ]
         );
@@ -49,7 +49,7 @@ class PasswordResetController extends Controller
         ]);
 
         return back()->with([
-            'success'   => 'Tautan reset kata sandi telah disiapkan.',
+            'success' => 'Tautan reset kata sandi telah disiapkan.',
             'reset_url' => $resetUrl,
         ]);
     }
@@ -71,12 +71,12 @@ class PasswordResetController extends Controller
     public function resetPassword(Request $request)
     {
         $request->validate([
-            'token'    => 'required|string',
-            'email'    => 'required|email|exists:users,email',
+            'token' => 'required|string',
+            'email' => 'required|email|exists:users,email',
             'password' => 'required|string|min:8|confirmed',
         ], [
-            'password.required'  => 'Kata sandi baru wajib diisi.',
-            'password.min'       => 'Kata sandi baru minimal 8 karakter.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 

@@ -13,11 +13,17 @@ class TranscriptPolicyTest extends TestCase
     use RefreshDatabase;
 
     private User $admin;
+
     private User $dosen1;
+
     private User $dosen2;
+
     private User $mhs1;
+
     private User $mhs2;
+
     private Course $course1;
+
     private Course $course2;
 
     protected function setUp(): void
@@ -190,4 +196,3 @@ class TranscriptPolicyTest extends TestCase
         $this->assertTrue(Gate::allows('exportCumulativeTranscript', [$this->mhs2]));
     }
 }
-

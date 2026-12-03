@@ -36,7 +36,7 @@
         @php
             $rolePrefix = auth()->user()->role === 'dosen' ? 'dosen' : 'mahasiswa';
         @endphp
-        <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--card-border, #334155); padding-bottom: 0.75rem;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--card-border, #334155); padding-bottom: 0.75rem;">
             <a href="{{ route($rolePrefix . '.courses.materials.index', $course) }}"
                style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1.1rem; border-radius: 0.5rem; font-weight: 600; font-size: 0.9rem; text-decoration: none; background: var(--primary, #6366f1); color: #ffffff;">
                 📑 Materi Kuliah
@@ -47,26 +47,33 @@
             </a>
         </div>
 
-        {{-- Flash message --}}
-        @if (session('success'))
-            <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; padding: 0.85rem 1.25rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
-                ✓ {{ session('success') }}
-            </div>
-        @endif
-
         {{-- List Materi --}}
         @if ($materials->isEmpty())
-            <div style="text-align: center; padding: 3rem 1rem; background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 1rem; color: var(--text-muted, #94a3b8);">
-                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📂</div>
-                <h3 style="color: var(--text-main, #f8fafc); font-weight: 700; margin-bottom: 0.25rem;">Belum Ada Materi</h3>
-                <p>Belum ada materi perkuliahan yang diunggah untuk kelas ini.</p>
-            </div>
+            @can('create', [\App\Models\Material::class, $course])
+                <x-empty-state
+                    icon="📂"
+                    title="Belum Ada Materi"
+                    message="Belum ada materi perkuliahan yang diunggah untuk kelas ini. Tambahkan modul berkas atau tautan referensi pertama."
+                    :actionUrl="route('dosen.courses.materials.create', $course)"
+                    actionLabel="+ Tambah Materi"
+                    :secondaryUrl="route('dosen.courses.show', $course)"
+                    secondaryLabel="← Detail MK"
+                />
+            @else
+                <x-empty-state
+                    icon="📂"
+                    title="Belum Ada Materi"
+                    message="Dosen belum mengunggah materi perkuliahan untuk kelas ini. Silakan periksa kembali nanti."
+                    :actionUrl="route('mahasiswa.courses.show', $course)"
+                    actionLabel="← Kembali ke Detail MK"
+                />
+            @endcan
         @else
             <div style="display: grid; gap: 1rem;">
                 @foreach ($materials as $material)
-                    <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 0.75rem; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 0.75rem; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                         <div>
-                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.35rem;">
                                 <span style="font-size: 1.2rem;">{{ $material->type === 'link' ? '🔗' : '📄' }}</span>
                                 <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main, #f8fafc); margin: 0;">
                                     {{ $material->title }}
@@ -83,7 +90,7 @@
                             </div>
                         </div>
 
-                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
                             @if(auth()->user()->role === 'dosen')
                                 <a href="{{ route('dosen.materials.show', $material) }}" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.4rem 0.8rem;">
                                     Lihat Detail

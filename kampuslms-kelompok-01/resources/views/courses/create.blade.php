@@ -136,8 +136,8 @@
                             class="form-select @error('status') form-input-error @enderror"
                             required>
                         <option value="draft"    {{ old('status', 'draft') == 'draft'    ? 'selected' : '' }}>📝 Draft</option>
-                        <option value="active"   {{ old('status') == 'active'   ? 'selected' : '' }}>✅ Active</option>
-                        <option value="archived" {{ old('status') == 'archived' ? 'selected' : '' }}>🗃️ Archived</option>
+                        <option value="active"   {{ old('status') == 'active'   ? 'selected' : '' }}>✅ Aktif</option>
+                        <option value="archived" {{ old('status') == 'archived' ? 'selected' : '' }}>🗃️ Diarsipkan</option>
                     </select>
                     @error('status')
                         <p class="form-error">{{ $message }}</p>

@@ -2,6 +2,7 @@
 
 namespace App\Events;
 
+use App\Listeners\SendSubmissionGradedNotification;
 use App\Models\Grade;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Foundation\Events\Dispatchable;
@@ -15,7 +16,7 @@ use Illuminate\Queue\SerializesModels;
  * Listener yang mendengarkan event ini akan mengirim notifikasi ke mahasiswa
  * pemilik submission yang bersangkutan.
  *
- * @see \App\Listeners\SendSubmissionGradedNotification
+ * @see SendSubmissionGradedNotification
  */
 class SubmissionGraded
 {

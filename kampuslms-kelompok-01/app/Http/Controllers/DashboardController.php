@@ -21,10 +21,10 @@ class DashboardController extends Controller
         $user = $request->user();
 
         return match ($user->role) {
-            'admin'     => $this->adminDashboard($user),
-            'dosen'     => $this->dosenDashboard($user),
+            'admin' => $this->adminDashboard($user),
+            'dosen' => $this->dosenDashboard($user),
             'mahasiswa' => $this->mahasiswaDashboard($user),
-            default     => abort(403, 'Peran pengguna tidak dikenali.'),
+            default => abort(403, 'Peran pengguna tidak dikenali.'),
         };
     }
 
@@ -36,13 +36,13 @@ class DashboardController extends Controller
     {
         $stats = Cache::remember('admin.dashboard.stats', now()->addMinutes(30), function () {
             return [
-                'total_users'       => User::count(),
-                'total_admin'       => User::where('role', 'admin')->count(),
-                'total_dosen'       => User::where('role', 'dosen')->count(),
-                'total_mahasiswa'   => User::where('role', 'mahasiswa')->count(),
-                'total_courses'     => Course::count(),
-                'active_courses'    => Course::where('status', 'active')->count(),
-                'total_materials'   => Material::count(),
+                'total_users' => User::count(),
+                'total_admin' => User::where('role', 'admin')->count(),
+                'total_dosen' => User::where('role', 'dosen')->count(),
+                'total_mahasiswa' => User::where('role', 'mahasiswa')->count(),
+                'total_courses' => Course::count(),
+                'active_courses' => Course::where('status', 'active')->count(),
+                'total_materials' => Material::count(),
                 'total_assignments' => Assignment::count(),
                 'total_submissions' => Submission::count(),
             ];
@@ -80,9 +80,9 @@ class DashboardController extends Controller
             ->get();
 
         $stats = [
-            'total_courses'        => $taughtCourses->count(),
-            'total_students'       => $taughtCourses->sum('students_count'),
-            'total_assignments'    => $assignments->count(),
+            'total_courses' => $taughtCourses->count(),
+            'total_students' => $taughtCourses->sum('students_count'),
+            'total_assignments' => $assignments->count(),
             'pending_grades_count' => $pendingSubmissions->count(),
         ];
 
@@ -123,10 +123,10 @@ class DashboardController extends Controller
             ->get();
 
         $stats = [
-            'total_enrolled'    => $enrolledCourses->count(),
-            'total_sks'         => (int) $enrolledCourses->sum('sks'),
-            'total_submitted'   => Submission::where('user_id', $user->id)->count(),
-            'total_graded'      => Grade::whereHas('submission', fn ($q) => $q->where('user_id', $user->id))->count(),
+            'total_enrolled' => $enrolledCourses->count(),
+            'total_sks' => (int) $enrolledCourses->sum('sks'),
+            'total_submitted' => Submission::where('user_id', $user->id)->count(),
+            'total_graded' => Grade::whereHas('submission', fn ($q) => $q->where('user_id', $user->id))->count(),
         ];
 
         return view('dashboard.mahasiswa', compact('user', 'enrolledCourses', 'upcomingAssignments', 'mySubmissions', 'recentGrades', 'stats'));

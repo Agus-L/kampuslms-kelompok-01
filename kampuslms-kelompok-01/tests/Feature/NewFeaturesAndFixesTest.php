@@ -21,10 +21,15 @@ class NewFeaturesAndFixesTest extends TestCase
     use RefreshDatabase;
 
     protected User $admin;
+
     protected User $dosen1;
+
     protected User $dosen2;
+
     protected User $mahasiswa1;
+
     protected User $mahasiswa2;
+
     protected Course $course1;
 
     protected function setUp(): void
@@ -39,7 +44,7 @@ class NewFeaturesAndFixesTest extends TestCase
 
         $this->course1 = Course::factory()->create([
             'lecturer_id' => $this->dosen1->id,
-            'status'      => 'active',
+            'status' => 'active',
         ]);
 
         $this->course1->students()->attach($this->mahasiswa1->id, ['enrolled_at' => now()]);
@@ -54,12 +59,12 @@ class NewFeaturesAndFixesTest extends TestCase
     {
         $draftAssign = Assignment::factory()->draft()->create([
             'course_id' => $this->course1->id,
-            'title'     => 'Tugas Rahasia Masih Draft',
+            'title' => 'Tugas Rahasia Masih Draft',
         ]);
 
         $publishedAssign = Assignment::factory()->active()->create([
             'course_id' => $this->course1->id,
-            'title'     => 'Tugas Publik Minggu 07',
+            'title' => 'Tugas Publik Minggu 07',
         ]);
 
         // 1. Mahasiswa membuka daftar tugas di mata kuliah -> hanya muncul yang published
@@ -104,7 +109,7 @@ class NewFeaturesAndFixesTest extends TestCase
 
         $this->assertDatabaseHas('submissions', [
             'assignment_id' => $assign->id,
-            'user_id'       => $this->mahasiswa1->id,
+            'user_id' => $this->mahasiswa1->id,
             'original_name' => 'laporan.pdf',
         ]);
 
@@ -116,7 +121,7 @@ class NewFeaturesAndFixesTest extends TestCase
         $gradeRes = $this->actingAs($this->dosen1)->post(
             route('dosen.submissions.grades.store', $submission),
             [
-                'score'    => 95,
+                'score' => 95,
                 'feedback' => 'Analisis sangat baik dan komprehensif.',
             ]
         );
@@ -124,8 +129,8 @@ class NewFeaturesAndFixesTest extends TestCase
 
         $this->assertDatabaseHas('grades', [
             'submission_id' => $submission->id,
-            'graded_by'     => $this->dosen1->id,
-            'score'         => 95,
+            'graded_by' => $this->dosen1->id,
+            'score' => 95,
         ]);
 
         // 3. Dosen memperbarui nilai
@@ -133,13 +138,13 @@ class NewFeaturesAndFixesTest extends TestCase
         $updateGradeRes = $this->actingAs($this->dosen1)->put(
             route('dosen.grades.update', $grade),
             [
-                'score'    => 98,
+                'score' => 98,
                 'feedback' => 'Revisi tambahan sempurna.',
             ]
         );
         $updateGradeRes->assertSessionHas('success');
         $this->assertDatabaseHas('grades', [
-            'id'    => $grade->id,
+            'id' => $grade->id,
             'score' => 98,
         ]);
     }
@@ -217,7 +222,7 @@ class NewFeaturesAndFixesTest extends TestCase
     {
         Course::factory()->draft()->create([
             'lecturer_id' => $this->dosen1->id,
-            'name'        => 'Mata Kuliah Draft Dosen',
+            'name' => 'Mata Kuliah Draft Dosen',
         ]);
 
         // 1. Mahasiswa membuka halaman index mata kuliah
@@ -261,7 +266,7 @@ class NewFeaturesAndFixesTest extends TestCase
             ->assertSee('Tampilkan Lebih Sedikit')
             // Keluarkan mahasiswa 1
             ->call('unenrollStudent', $this->mahasiswa1->id)
-            ->assertSee("telah berhasil dikeluarkan dari kelas");
+            ->assertSee('telah berhasil dikeluarkan dari kelas');
 
         $this->assertFalse($this->course1->students()->where('user_id', $this->mahasiswa1->id)->exists());
     }

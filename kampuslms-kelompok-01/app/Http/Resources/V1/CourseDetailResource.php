@@ -23,20 +23,20 @@ class CourseDetailResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'                => $this->id,
-            'code'              => $this->code,
-            'name'              => $this->name,
-            'description'       => $this->description,
-            'sks'               => $this->sks,
-            'status'            => $this->status,
-            'lecturer'          => [
-                'id'   => $this->lecturer->id,
+            'id' => $this->id,
+            'code' => $this->code,
+            'name' => $this->name,
+            'description' => $this->description,
+            'sks' => $this->sks,
+            'status' => $this->status,
+            'lecturer' => [
+                'id' => $this->lecturer->id,
                 'name' => $this->lecturer->name,
             ],
-            'materials_count'   => $this->materials_count,
+            'materials_count' => $this->materials_count,
             'assignments_count' => $this->assignments_count,
-            'created_at'        => $this->created_at,
-            'updated_at'        => $this->updated_at,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

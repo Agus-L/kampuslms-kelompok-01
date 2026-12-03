@@ -93,4 +93,3 @@ class TranscriptPolicy
         return $this->viewCumulativeTranscript($user, $student);
     }
 }
-

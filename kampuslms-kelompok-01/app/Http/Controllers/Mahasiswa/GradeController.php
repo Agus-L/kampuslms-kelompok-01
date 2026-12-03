@@ -36,8 +36,8 @@ class GradeController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'submission_id' => $submission->id,
-                'assignment'    => $submission->assignment->title ?? null,
-                'grade'         => $submission->grade,
+                'assignment' => $submission->assignment->title ?? null,
+                'grade' => $submission->grade,
             ]);
         }
 
@@ -69,7 +69,7 @@ class GradeController extends Controller
             ->where('status', 'published')
             ->with(['submissions' => function ($query) use ($user) {
                 $query->where('user_id', $user->id)
-                      ->with('grade');
+                    ->with('grade');
             }])
             ->orderBy('due_at', 'asc')
             ->get();
@@ -80,18 +80,18 @@ class GradeController extends Controller
             $sub = $assignment->submissions->first();
             if ($sub && $sub->grade && $sub->grade->score !== null) {
                 $gradedScores->push([
-                    'score'     => $sub->grade->score,
+                    'score' => $sub->grade->score,
                     'max_score' => $assignment->max_score,
                 ]);
             }
         }
 
         $stats = (object) [
-            'avg'              => $gradedScores->isNotEmpty() ? round($gradedScores->avg('score'), 2) : null,
+            'avg' => $gradedScores->isNotEmpty() ? round($gradedScores->avg('score'), 2) : null,
             'total_assignments' => $assignments->count(),
-            'graded_count'     => $gradedScores->count(),
-            'total_score'      => $gradedScores->sum('score'),
-            'total_max_score'  => $gradedScores->sum('max_score'),
+            'graded_count' => $gradedScores->count(),
+            'total_score' => $gradedScores->sum('score'),
+            'total_max_score' => $gradedScores->sum('max_score'),
         ];
 
         return view('mahasiswa.grades.index', compact('course', 'assignments', 'stats'));

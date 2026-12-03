@@ -222,15 +222,23 @@
             </div>
         </aside>
     @else
-        <div class="empty-state">
-            @if (request('q') || request('role'))
-                <p>🔍 Tidak ada pengguna yang cocok dengan pencarian/filter Anda.
-                    <a href="{{ route('admin.users.index') }}">Tampilkan semua</a>.
-                </p>
-            @else
-                <p>👥 Belum ada pengguna. <a href="{{ route('admin.users.create') }}">Tambah sekarang</a>.</p>
-            @endif
-        </div>
+        @if (request('q') || request('role'))
+            <x-empty-state
+                icon="🔍"
+                title="Pengguna Tidak Ditemukan"
+                message="Tidak ada pengguna yang cocok dengan kata kunci pencarian atau filter peran Anda."
+                :actionUrl="route('admin.users.index')"
+                actionLabel="↺ Tampilkan Semua Pengguna"
+            />
+        @else
+            <x-empty-state
+                icon="👥"
+                title="Belum Ada Pengguna"
+                message="Belum ada akun pengguna yang terdaftar di sistem. Tambahkan akun Admin, Dosen, atau Mahasiswa pertama."
+                :actionUrl="route('admin.users.create')"
+                actionLabel="+ Tambah Pengguna"
+            />
+        @endif
     @endif
 
     {{-- ─────────────────────────────────────────────────────────────

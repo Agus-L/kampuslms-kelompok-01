@@ -90,7 +90,7 @@ class SubmissionController extends Controller
         }
 
         // Tolak jika sudah lewat deadline dan allow_late = false
-        if (!$assignment->allow_late && now()->gt($assignment->due_at)) {
+        if (! $assignment->allow_late && now()->gt($assignment->due_at)) {
             return back()->withErrors([
                 'file' => 'Batas waktu pengumpulan telah terlewati dan tugas ini tidak mengizinkan keterlambatan.',
             ]);
@@ -101,8 +101,8 @@ class SubmissionController extends Controller
             'note' => ['nullable', 'string', 'max:1000'],
         ], [
             'file.required' => 'Berkas tugas wajib diunggah.',
-            'file.max'      => 'Ukuran berkas maksimal 5 MB.',
-            'file.mimes'    => 'Format berkas harus PDF, DOC, atau DOCX.',
+            'file.max' => 'Ukuran berkas maksimal 5 MB.',
+            'file.mimes' => 'Format berkas harus PDF, DOC, atau DOCX.',
         ]);
 
         $file = $request->file('file');
@@ -142,12 +142,12 @@ class SubmissionController extends Controller
         Submission::updateOrCreate(
             ['assignment_id' => $assignment->id, 'user_id' => auth()->id()],
             [
-                'file_path'     => $path,
+                'file_path' => $path,
                 'original_name' => $file->getClientOriginalName(),
-                'file_size'     => $file->getSize(),
-                'note'          => $request->note,
-                'submitted_at'  => now(),
-                'is_late'       => now()->gt($assignment->due_at),
+                'file_size' => $file->getSize(),
+                'note' => $request->note,
+                'submitted_at' => now(),
+                'is_late' => now()->gt($assignment->due_at),
             ]
         );
 
@@ -204,7 +204,7 @@ class SubmissionController extends Controller
         $assignment = $submission->assignment;
 
         // Tolak jika sudah lewat deadline dan allow_late = false
-        if (!$assignment->allow_late && now()->gt($assignment->due_at)) {
+        if (! $assignment->allow_late && now()->gt($assignment->due_at)) {
             return back()->withErrors([
                 'file' => 'Batas waktu pengumpulan telah terlewati dan tugas ini tidak mengizinkan keterlambatan.',
             ]);
@@ -214,7 +214,7 @@ class SubmissionController extends Controller
             'file' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:5120'],   // 5 MB
             'note' => ['nullable', 'string', 'max:1000'],
         ], [
-            'file.max'   => 'Ukuran berkas maksimal 5 MB.',
+            'file.max' => 'Ukuran berkas maksimal 5 MB.',
             'file.mimes' => 'Format berkas harus PDF, DOC, atau DOCX.',
         ]);
 
@@ -267,7 +267,7 @@ class SubmissionController extends Controller
         // adalah melalui Controller ini, di mana hak akses diperiksa ketat oleh SubmissionPolicy.
         Gate::authorize('download', $submission);
 
-        if (!Storage::disk('local')->exists($submission->file_path)) {
+        if (! Storage::disk('local')->exists($submission->file_path)) {
             // Jika berkas belum ada secara fisik di disk (seperti data hasil seed Faker),
             // buat berkas PDF placeholder agar mahasiswa pemilik submission dapat mengunduh berkas tanpa error 404
             Storage::disk('local')->put(

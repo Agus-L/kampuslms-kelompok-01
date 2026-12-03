@@ -33,7 +33,7 @@
                         {{ $assignment->title }}
                     </p>
                     <div style="display: flex; gap: 1rem; font-size: 0.85rem; color: var(--text-muted, #94a3b8); margin-top: 0.5rem; flex-wrap: wrap;">
-                        <span>⏰ Deadline: <strong style="color: #f87171;">{{ $assignment->due_at->format('d M Y, H:i') }} WITA</strong></span>
+                        <span>⏰ Tenggat Waktu: <strong style="color: #f87171;">{{ $assignment->due_at->format('d M Y, H:i') }} WITA</strong></span>
                         <span>•</span>
                         <span>🎯 Skor Maksimum: <strong>{{ $assignment->max_score }}</strong></span>
                         @if(auth()->user()->role === 'dosen' && isset($stats))
@@ -145,13 +145,13 @@
                                             <span>•</span>
                                             <span>🕒 Dikumpulkan: {{ $submission->submitted_at ? $submission->submitted_at->format('d M Y, H:i') . ' WITA' : '-' }}</span>
                                             @if($submission->is_late)
-                                                <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgba(248, 113, 113, 0.15); color: #f87171; font-weight: 700;">⏰ Terlambat</span>
+                                                <span style="display: inline-block; white-space: nowrap; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: var(--btn-delete-bg, rgba(248, 113, 113, 0.15)); color: var(--btn-delete-color, #dc2626); font-weight: 700;">⏰ Terlambat</span>
                                             @else
-                                                <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700;">✓ Tepat Waktu</span>
+                                                <span style="display: inline-block; white-space: nowrap; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.15); color: var(--success, #10b981); font-weight: 700;">✓ Tepat Waktu</span>
                                             @endif
                                         @else
                                             <span>•</span>
-                                            <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgba(245, 158, 11, 0.15); color: #f59e0b; font-weight: 700;">⚠️ Belum Mengumpulkan</span>
+                                            <span style="display: inline-block; white-space: nowrap; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgba(245, 158, 11, 0.15); color: var(--warning, #d97706); font-weight: 700;">⚠️ Belum Mengumpulkan</span>
                                         @endif
                                     </div>
                                     @if($submission)
@@ -179,7 +179,7 @@
                             </div>
 
                             {{-- Aksi Dosen --}}
-                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
                                 <a href="{{ route('dosen.courses.students.transcript.show', [$assignment->course, $student]) }}" class="btn" style="padding: 0.45rem 0.8rem; font-size: 0.82rem; font-weight: 600; background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text-main); text-decoration: none; border-radius: var(--radius); display: inline-flex; align-items: center; gap: 0.25rem;" title="Transkrip & Presensi Mahasiswa">
                                     📄 Transkrip
                                 </a>
@@ -189,12 +189,12 @@
                                             <div style="font-size: 1.1rem; font-weight: 800; color: #10b981;">
                                                 {{ $submission->grade->score }} <span style="font-size: 0.8rem; color: var(--text-muted);">/ {{ $assignment->max_score }}</span>
                                             </div>
-                                            <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 600;">
+                                            <span style="display: inline-block; white-space: nowrap; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.15); color: var(--success, #10b981); font-weight: 700;">
                                                 Sudah Dinilai
                                             </span>
                                         @else
-                                            <div style="font-size: 0.9rem; font-weight: 600; color: #f59e0b;">Belum Dinilai</div>
-                                            <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgba(245, 158, 11, 0.15); color: #f59e0b; font-weight: 600;">
+                                            <div style="font-size: 0.9rem; font-weight: 600; color: var(--warning, #d97706);">Belum Dinilai</div>
+                                            <span style="display: inline-block; white-space: nowrap; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgba(245, 158, 11, 0.15); color: var(--warning, #d97706); font-weight: 700;">
                                                 Perlu Diperiksa
                                             </span>
                                         @endif
@@ -266,20 +266,20 @@
                                 </div>
                             </div>
 
-                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
                                 <div style="text-align: right;">
                                     @if($submission->grade)
                                         <div style="font-size: 1.1rem; font-weight: 800; color: #10b981;">
                                             {{ $submission->grade->score }} <span style="font-size: 0.8rem; color: var(--text-muted);">/ {{ $assignment->max_score }}</span>
                                         </div>
-                                        <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 600;">
+                                        <span style="display: inline-block; white-space: nowrap; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.15); color: var(--success, #10b981); font-weight: 700;">
                                             Sudah Dinilai
                                         </span>
                                     @else
-                                        <div style="font-size: 0.9rem; font-weight: 600; color: #f59e0b;">
+                                        <div style="font-size: 0.9rem; font-weight: 600; color: var(--warning, #d97706);">
                                             Belum Dinilai
                                         </div>
-                                        <span style="font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgba(245, 158, 11, 0.15); color: #f59e0b; font-weight: 600;">
+                                        <span style="display: inline-block; white-space: nowrap; font-size: 0.72rem; padding: 0.15rem 0.5rem; border-radius: 9999px; background: rgba(245, 158, 11, 0.15); color: var(--warning, #d97706); font-weight: 700;">
                                             Perlu Diperiksa
                                         </span>
                                     @endif

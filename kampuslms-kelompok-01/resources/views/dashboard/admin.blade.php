@@ -1,8 +1,8 @@
 <x-layout :title="'Dashboard Administrator — Kampus LMS'">
-    <div style="max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem;">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0.75rem 0;">
         
         {{-- ── Banner Sambutan ── --}}
-        <div style="background: linear-gradient(135deg, rgba(79, 70, 229, 0.2) 0%, rgba(6, 182, 212, 0.15) 100%); border: 1px solid var(--card-border); border-radius: 1rem; padding: 1.75rem 2rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: gap; gap: 1rem;">
+        <div style="background: linear-gradient(135deg, rgba(79, 70, 229, 0.2) 0%, rgba(6, 182, 212, 0.15) 100%); border: 1px solid var(--card-border); border-radius: 1rem; padding: 1.75rem 1.5rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
             <div>
                 <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(79, 70, 229, 0.3); border: 1px solid var(--primary-light); color: var(--text-main); font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 9999px; margin-bottom: 0.5rem;">
                     🛡️ PERAN: ADMINISTRATOR UTAMA
@@ -27,7 +27,7 @@
         </div>
 
         {{-- ── Statistik Utama (Grid 4 Kolom) ── --}}
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
             
             {{-- Stat 1: Pengguna --}}
             <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 1rem; padding: 1.5rem; box-shadow: var(--card-shadow);">
@@ -90,7 +90,7 @@
         </div>
 
         {{-- ── Tabel 2 Kolom: Pengguna Terbaru & Mata Kuliah Terbaru ── --}}
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 1.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 450px), 1fr)); gap: 1.5rem;">
             
             {{-- Kolom Kiri: Pengguna Terbaru --}}
             <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 1rem; padding: 1.5rem; box-shadow: var(--card-shadow);">
@@ -105,31 +105,39 @@
 
                 <div style="display: flex; flex-direction: column; gap: 0.75rem;">
                     @forelse ($latestUsers as $u)
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--card-border); border-radius: 0.5rem;">
-                            <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--card-border); border-radius: 0.5rem;">
+                            <div style="min-width: 0; flex: 1 1 180px;">
                                 <div style="font-weight: 600; color: var(--text-main); font-size: 0.92rem;">
                                     {{ $u->name }}
                                 </div>
-                                <div style="font-size: 0.8rem; color: var(--text-muted);">
+                                <div style="font-size: 0.8rem; color: var(--text-muted); word-break: break-word;">
                                     {{ $u->email }} · {{ $u->nim_nip ?? 'N/A' }}
                                 </div>
                             </div>
-                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                                 @if($u->role === 'mahasiswa')
                                     <a href="{{ route('admin.users.transcript.show', $u) }}" style="font-size: 0.75rem; padding: 0.25rem 0.55rem; border-radius: 0.35rem; background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text-main); text-decoration: none; font-weight: 600;" title="Transkrip Nilai Mahasiswa">
                                         📄 Transkrip
                                     </a>
                                 @endif
-                                <span style="padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: capitalize;
+                                <span style="display: inline-block; white-space: nowrap; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; text-transform: capitalize;
                                     background: {{ $u->role === 'admin' ? 'rgba(79, 70, 229, 0.15)' : ($u->role === 'dosen' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(6, 182, 212, 0.15)') }};
-                                    color: {{ $u->role === 'admin' ? '#a5b4fc' : ($u->role === 'dosen' ? '#6ee7b7' : '#67e8f9') }};
+                                    color: {{ $u->role === 'admin' ? 'var(--primary-light, #818cf8)' : ($u->role === 'dosen' ? 'var(--success, #10b981)' : 'var(--accent, #0284c7)') }};
                                     border: 1px solid {{ $u->role === 'admin' ? 'rgba(99, 102, 241, 0.3)' : ($u->role === 'dosen' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(6, 182, 212, 0.3)') }};">
                                     {{ $u->role }}
                                 </span>
                             </div>
                         </div>
                     @empty
-                        <p style="color: var(--text-muted); font-size: 0.88rem;">Belum ada pengguna terdaftar.</p>
+                        <x-empty-state
+                            icon="👥"
+                            title="Belum Ada Pengguna"
+                            message="Belum ada pengguna terdaftar di sistem."
+                            :actionUrl="route('admin.users.create')"
+                            actionLabel="+ Tambah Pengguna"
+                            :compact="true"
+                            :dashed="true"
+                        />
                     @endforelse
                 </div>
             </div>
@@ -147,8 +155,8 @@
 
                 <div style="display: flex; flex-direction: column; gap: 0.75rem;">
                     @forelse ($latestCourses as $c)
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--card-border); border-radius: 0.5rem;">
-                            <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--card-border); border-radius: 0.5rem;">
+                            <div style="min-width: 0; flex: 1 1 180px;">
                                 <div style="font-weight: 600; color: var(--text-main); font-size: 0.92rem;">
                                     <span style="color: var(--primary-light); font-family: monospace; font-weight: 700;">[{{ $c->code }}]</span> {{ $c->name }}
                                 </div>
@@ -161,7 +169,15 @@
                             </a>
                         </div>
                     @empty
-                        <p style="color: var(--text-muted); font-size: 0.88rem;">Belum ada mata kuliah.</p>
+                        <x-empty-state
+                            icon="📚"
+                            title="Belum Ada Mata Kuliah"
+                            message="Belum ada mata kuliah yang dibuat di sistem."
+                            :actionUrl="route('admin.courses.create')"
+                            actionLabel="+ Tambah Mata Kuliah"
+                            :compact="true"
+                            :dashed="true"
+                        />
                     @endforelse
                 </div>
             </div>

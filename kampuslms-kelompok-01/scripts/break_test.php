@@ -1,34 +1,37 @@
 <?php
+
 /**
  * Break Test Script — Simulasi 7 kerusakan untuk minggu-06
  *
  * Jalankan: php scripts/break_test.php
  */
 
-require __DIR__ . '/../vendor/autoload.php';
-$app = require_once __DIR__ . '/../bootstrap/app.php';
-$kernel = $app->make(\Illuminate\Contracts\Http\Kernel::class);
-$kernel->handle($bootstrapRequest = \Illuminate\Http\Request::capture());
+require __DIR__.'/../vendor/autoload.php';
+$app = require_once __DIR__.'/../bootstrap/app.php';
+$kernel = $app->make(Kernel::class);
+$kernel->handle($bootstrapRequest = Request::capture());
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
-use App\Models\User;
 use App\Models\Course;
+use App\Models\User;
+use Illuminate\Cache\RateLimiter;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\Response;
 
 // Helper: Buat request internal yang benar (support JSON body)
-function apiRequest(string $method, string $uri, array $headers = [], array $body = []): \Symfony\Component\HttpFoundation\Response
+function apiRequest(string $method, string $uri, array $headers = [], array $body = []): Response
 {
     $server = [
         'CONTENT_TYPE' => 'application/json',
         'HTTP_ACCEPT' => 'application/json',
     ];
     foreach ($headers as $key => $value) {
-        $serverKey = 'HTTP_' . strtoupper(str_replace('-', '_', $key));
+        $serverKey = 'HTTP_'.strtoupper(str_replace('-', '_', $key));
         $server[$serverKey] = $value;
     }
 
-    $content = !empty($body) ? json_encode($body) : null;
+    $content = ! empty($body) ? json_encode($body) : null;
     $request = Request::create($uri, $method, [], [], [], $server, $content);
 
     return app()->handle($request);
@@ -42,18 +45,18 @@ echo "=============================================================\n\n";
 // BREAK 1: response()->json(User::all()) dan hapus $hidden
 // ─────────────────────────────────────────────────────────────
 echo ">> BREAK 1: response()->json(User::all()) - cek kebocoran data\n";
-echo str_repeat('-', 60) . "\n";
+echo str_repeat('-', 60)."\n";
 
 $usersWithHidden = User::all()->toArray();
 $sampleUser = $usersWithHidden[0] ?? [];
-$hasPasswordHidden = !isset($sampleUser['password']);
-$hasRememberTokenHidden = !isset($sampleUser['remember_token']);
+$hasPasswordHidden = ! isset($sampleUser['password']);
+$hasRememberTokenHidden = ! isset($sampleUser['remember_token']);
 
 echo "[A] Dengan \$hidden aktif (default):\n";
-echo "   - Kolom 'password' tersembunyi: " . ($hasPasswordHidden ? "YA" : "TIDAK (BOCOR!)") . "\n";
-echo "   - Kolom 'remember_token' tersembunyi: " . ($hasRememberTokenHidden ? "YA" : "TIDAK (BOCOR!)") . "\n";
-echo "   - Kolom yang tampil: " . implode(', ', array_keys($sampleUser)) . "\n";
-echo "   - Email sample: " . ($sampleUser['email'] ?? 'N/A') . "\n\n";
+echo "   - Kolom 'password' tersembunyi: ".($hasPasswordHidden ? 'YA' : 'TIDAK (BOCOR!)')."\n";
+echo "   - Kolom 'remember_token' tersembunyi: ".($hasRememberTokenHidden ? 'YA' : 'TIDAK (BOCOR!)')."\n";
+echo '   - Kolom yang tampil: '.implode(', ', array_keys($sampleUser))."\n";
+echo '   - Email sample: '.($sampleUser['email'] ?? 'N/A')."\n\n";
 
 $usersNoHidden = User::all()->each(function ($u) {
     $u->makeVisible(['password', 'remember_token']);
@@ -63,11 +66,11 @@ $passwordLeaked = isset($sampleUserNoHidden['password']);
 $passwordHash = $sampleUserNoHidden['password'] ?? 'N/A';
 
 echo "[B] Setelah \$hidden DIHAPUS (makeVisible):\n";
-echo "   - Kolom 'password' TAMPIL: " . ($passwordLeaked ? "YA - HASH BOCOR!" : "TIDAK") . "\n";
+echo "   - Kolom 'password' TAMPIL: ".($passwordLeaked ? 'YA - HASH BOCOR!' : 'TIDAK')."\n";
 if ($passwordLeaked) {
-    echo "   - Hash password yang bocor: " . $passwordHash . "\n";
+    echo '   - Hash password yang bocor: '.$passwordHash."\n";
 }
-echo "   - Kolom yang tampil: " . implode(', ', array_keys($sampleUserNoHidden)) . "\n";
+echo '   - Kolom yang tampil: '.implode(', ', array_keys($sampleUserNoHidden))."\n";
 echo "   BAHAYA: Hash bcrypt password bocor, bisa di-crack offline!\n";
 echo "\n";
 
@@ -75,11 +78,11 @@ echo "\n";
 // BREAK 2: Hapus auth:sanctum dari route, panggil tanpa token
 // ─────────────────────────────────────────────────────────────
 echo ">> BREAK 2: Hapus auth:sanctum - panggil endpoint tanpa token\n";
-echo str_repeat('-', 60) . "\n";
+echo str_repeat('-', 60)."\n";
 
 $response2 = apiRequest('GET', '/api/v1/courses');
-echo "[Dengan auth:sanctum aktif] Status: " . $response2->getStatusCode() . "\n";
-echo "   Body: " . $response2->getContent() . "\n";
+echo '[Dengan auth:sanctum aktif] Status: '.$response2->getStatusCode()."\n";
+echo '   Body: '.$response2->getContent()."\n";
 
 if ($response2->getStatusCode() === 401) {
     echo "   -> Data DILINDUNGI: akses ditolak 401 Unauthenticated\n";
@@ -94,31 +97,33 @@ echo "   BAHAYA: Data akademik bocor tanpa otentikasi!\n\n";
 // BREAK 3: Panggil dengan token yang sudah dihapus
 // ─────────────────────────────────────────────────────────────
 echo ">> BREAK 3: Panggil endpoint dengan token yang sudah dihapus\n";
-echo str_repeat('-', 60) . "\n";
+echo str_repeat('-', 60)."\n";
 
 $dosenUser = User::where('email', 'dosen@kampuslms.test')->first();
-if (!$dosenUser) $dosenUser = User::where('role', 'dosen')->first();
+if (! $dosenUser) {
+    $dosenUser = User::where('role', 'dosen')->first();
+}
 
 if ($dosenUser) {
     // Buat token
     $tokenObj = $dosenUser->createToken('test-break3');
     $token3 = $tokenObj->plainTextToken;
     $tokenId = $tokenObj->accessToken->id;
-    echo "[1] Token dibuat: " . substr($token3, 0, 20) . "...\n";
+    echo '[1] Token dibuat: '.substr($token3, 0, 20)."...\n";
 
     // Panggil dengan token valid
-    $response3a = apiRequest('GET', '/api/v1/courses', ['Authorization' => 'Bearer ' . $token3]);
-    echo "[2] Panggil dengan token valid - Status: " . $response3a->getStatusCode() . "\n";
+    $response3a = apiRequest('GET', '/api/v1/courses', ['Authorization' => 'Bearer '.$token3]);
+    echo '[2] Panggil dengan token valid - Status: '.$response3a->getStatusCode()."\n";
 
     // Hapus token dari database secara langsung
     DB::table('personal_access_tokens')->where('id', $tokenId)->delete();
     echo "[3] Token dihapus dari DB (revoked).\n";
 
     // Panggil lagi - harus 401
-    $response3b = apiRequest('GET', '/api/v1/courses', ['Authorization' => 'Bearer ' . $token3]);
-    echo "[4] Panggil dengan token terhapus - Status: " . $response3b->getStatusCode() . "\n";
-    echo "   Body: " . $response3b->getContent() . "\n";
-    echo "   -> " . ($response3b->getStatusCode() === 401 ? "BENAR: Token revoked = 401" : "Token revoked = " . $response3b->getStatusCode() . " (cache internal)") . "\n";
+    $response3b = apiRequest('GET', '/api/v1/courses', ['Authorization' => 'Bearer '.$token3]);
+    echo '[4] Panggil dengan token terhapus - Status: '.$response3b->getStatusCode()."\n";
+    echo '   Body: '.$response3b->getContent()."\n";
+    echo '   -> '.($response3b->getStatusCode() === 401 ? 'BENAR: Token revoked = 401' : 'Token revoked = '.$response3b->getStatusCode().' (cache internal)')."\n";
 
     // Penjelasan jika cache
     if ($response3b->getStatusCode() !== 401) {
@@ -135,15 +140,15 @@ echo "\n";
 // BREAK 4: Login mahasiswa, panggil POST /api/v1/assignments
 // ─────────────────────────────────────────────────────────────
 echo ">> BREAK 4: Login mahasiswa -> POST /api/v1/assignments (harus 403)\n";
-echo str_repeat('-', 60) . "\n";
+echo str_repeat('-', 60)."\n";
 
 $mhsUser = User::where('role', 'mahasiswa')->first();
 if ($mhsUser) {
     $tokenMhs = $mhsUser->createToken('test-break4')->plainTextToken;
-    echo "[1] Login sebagai mahasiswa: " . $mhsUser->name . " (" . $mhsUser->email . ")\n";
+    echo '[1] Login sebagai mahasiswa: '.$mhsUser->name.' ('.$mhsUser->email.")\n";
 
     $response4 = apiRequest('POST', '/api/v1/assignments', [
-        'Authorization' => 'Bearer ' . $tokenMhs,
+        'Authorization' => 'Bearer '.$tokenMhs,
     ], [
         'course_id' => 1,
         'title' => 'Test Ilegal',
@@ -152,8 +157,8 @@ if ($mhsUser) {
     ]);
 
     $status4 = $response4->getStatusCode();
-    echo "[2] POST /api/v1/assignments - Status: " . $status4 . "\n";
-    echo "   Body: " . $response4->getContent() . "\n";
+    echo '[2] POST /api/v1/assignments - Status: '.$status4."\n";
+    echo '   Body: '.$response4->getContent()."\n";
 
     if ($status4 === 403) {
         echo "   -> BENAR: 403 Forbidden - mahasiswa tidak berhak membuat tugas!\n";
@@ -179,7 +184,7 @@ echo "\n";
 // BREAK 5: Hapus eager loading, N+1 query problem
 // ─────────────────────────────────────────────────────────────
 echo ">> BREAK 5: Hapus eager loading - N+1 query problem\n";
-echo str_repeat('-', 60) . "\n";
+echo str_repeat('-', 60)."\n";
 
 if ($dosenUser) {
     // [A] Dengan eager loading
@@ -210,13 +215,13 @@ if ($dosenUser) {
     echo "[Dengan eager loading - with('lecturer')]:\n";
     echo "   Total query: $eagerCount\n";
     foreach ($eagerQueries as $i => $q) {
-        echo "   Query " . ($i + 1) . ": " . substr($q['query'], 0, 90) . "\n";
+        echo '   Query '.($i + 1).': '.substr($q['query'], 0, 90)."\n";
     }
 
     echo "\n[Tanpa eager loading - N+1 problem]:\n";
     echo "   Total query: $lazyCount\n";
     foreach ($lazyQueries as $i => $q) {
-        echo "   Query " . ($i + 1) . ": " . substr($q['query'], 0, 90) . "\n";
+        echo '   Query '.($i + 1).': '.substr($q['query'], 0, 90)."\n";
         if ($i >= 5) {
             echo "   ... (dan seterusnya)\n";
             break;
@@ -234,14 +239,14 @@ echo "\n";
 // BREAK 6: Hapus throttle dari login — brute force
 // ─────────────────────────────────────────────────────────────
 echo ">> BREAK 6: Hapus throttle dari login - brute force\n";
-echo str_repeat('-', 60) . "\n";
+echo str_repeat('-', 60)."\n";
 
 echo "[Konfigurasi throttle saat ini]:\n";
 echo "   Rate limit login: 5 percobaan/menit per IP\n";
 echo "   Middleware: throttle:login pada POST /api/v1/auth/login\n\n";
 
 // Clear previous rate limit
-app(\Illuminate\Cache\RateLimiter::class)->clear(sha1('192.168.1.100'));
+app(RateLimiter::class)->clear(sha1('192.168.1.100'));
 
 $blockedAt = null;
 for ($i = 1; $i <= 10; $i++) {
@@ -251,7 +256,7 @@ for ($i = 1; $i <= 10; $i++) {
         'REMOTE_ADDR' => '192.168.1.100',
     ];
     $request6 = Request::create('/api/v1/auth/login', 'POST', [], [], [], $server,
-        json_encode(['email' => 'dosen@kampuslms.test', 'password' => 'salah_' . $i])
+        json_encode(['email' => 'dosen@kampuslms.test', 'password' => 'salah_'.$i])
     );
     $response6 = app()->handle($request6);
     $status6 = $response6->getStatusCode();
@@ -280,7 +285,7 @@ echo "\n";
 // BREAK 7: Pesan login berbeda — user enumeration
 // ─────────────────────────────────────────────────────────────
 echo ">> BREAK 7: Pesan login berbeda - user enumeration\n";
-echo str_repeat('-', 60) . "\n";
+echo str_repeat('-', 60)."\n";
 
 // Test 1: Email yang TIDAK ada
 $response7a = apiRequest('POST', '/api/v1/auth/login', [], [
@@ -299,11 +304,11 @@ $body7b = json_decode($response7b->getContent(), true);
 $msg7b = $body7b['errors']['email'][0] ?? $body7b['message'] ?? 'N/A';
 
 echo "[Email TIDAK terdaftar] tidak_ada@kampuslms.test:\n";
-echo "   Status: " . $response7a->getStatusCode() . "\n";
+echo '   Status: '.$response7a->getStatusCode()."\n";
 echo "   Pesan error: \"$msg7a\"\n\n";
 
-echo "[Email TERDAFTAR, password salah] " . ($dosenUser ? $dosenUser->email : 'dosen@kampuslms.test') . ":\n";
-echo "   Status: " . $response7b->getStatusCode() . "\n";
+echo '[Email TERDAFTAR, password salah] '.($dosenUser ? $dosenUser->email : 'dosen@kampuslms.test').":\n";
+echo '   Status: '.$response7b->getStatusCode()."\n";
 echo "   Pesan error: \"$msg7b\"\n\n";
 
 $sameMessage = ($msg7a === $msg7b);
@@ -328,7 +333,7 @@ echo "\n";
 // Analisis kode aktual AuthController untuk Break 7
 // ─────────────────────────────────────────────────────────────
 echo ">> BREAK 7 (Analisis Kode):\n";
-echo str_repeat('-', 60) . "\n";
+echo str_repeat('-', 60)."\n";
 echo "   Kode AuthController@login saat ini:\n";
 echo "   \$user = User::where('email', \$request->email)->first();\n";
 echo "   if (! \$user || ! Hash::check(\$request->password, \$user->password)) {\n";

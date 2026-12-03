@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Str;
+use Pdo\Mysql;
 
 return [
 
@@ -37,7 +38,7 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
+            'busy_timeout' => env('DB_BUSY_TIMEOUT', 5000),
             'journal_mode' => null,
             'synchronous' => null,
         ],
@@ -60,7 +61,7 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 // PHP 8.5+: PDO::MYSQL_ATTR_SSL_CA sudah deprecated,
                 // diganti dengan Pdo\Mysql::ATTR_SSL_CA
-                Pdo\Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
@@ -82,7 +83,7 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 // PHP 8.5+: PDO::MYSQL_ATTR_SSL_CA sudah deprecated,
                 // diganti dengan Pdo\Mysql::ATTR_SSL_CA
-                Pdo\Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 

@@ -6,6 +6,7 @@ use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -29,11 +30,9 @@ class CourseController extends Controller
     {
         $courses = Course::query()
             ->with('lecturer')
-            ->when($request->filled('q'), fn ($query) =>
-                $query->where('name', 'like', '%' . $request->q . '%')
-                      ->orWhere('code', 'like', '%' . $request->q . '%'))
-            ->when($request->filled('status'), fn ($query) =>
-                $query->where('status', $request->status))
+            ->when($request->filled('q'), fn ($query) => $query->where('name', 'like', '%'.$request->q.'%')
+                ->orWhere('code', 'like', '%'.$request->q.'%'))
+            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->status))
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -94,7 +93,7 @@ class CourseController extends Controller
         Course::create($validated);
 
         return redirect()->route('admin.courses.index')
-                         ->with('success', 'Mata kuliah berhasil ditambahkan.');
+            ->with('success', 'Mata kuliah berhasil ditambahkan.');
     }
 
     /**
@@ -153,7 +152,7 @@ class CourseController extends Controller
         $course->update($validated);
 
         return redirect()->route('admin.courses.show', $course)
-                         ->with('success', 'Mata kuliah berhasil diperbarui.');
+            ->with('success', 'Mata kuliah berhasil diperbarui.');
     }
 
     /**
@@ -172,10 +171,10 @@ class CourseController extends Controller
             $course->delete();
 
             return redirect()->route('admin.courses.index')
-                             ->with('success', 'Mata kuliah "' . $course->name . '" berhasil dihapus.');
-        } catch (\Illuminate\Database\QueryException $e) {
+                ->with('success', 'Mata kuliah "'.$course->name.'" berhasil dihapus.');
+        } catch (QueryException $e) {
             return redirect()->route('admin.courses.index')
-                             ->with('error', 'Gagal menghapus mata kuliah. Pastikan tidak ada data terkait.');
+                ->with('error', 'Gagal menghapus mata kuliah. Pastikan tidak ada data terkait.');
         }
     }
 }

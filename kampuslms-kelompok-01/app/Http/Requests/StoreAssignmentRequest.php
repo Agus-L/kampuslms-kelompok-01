@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreAssignmentRequest extends FormRequest
@@ -18,17 +19,17 @@ class StoreAssignmentRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'title'        => 'required|string|max:255',
+            'title' => 'required|string|max:255',
             'instructions' => 'nullable|string',
-            'due_at'       => 'required|date',
-            'max_score'    => 'required|integer|min:1|max:100',
-            'allow_late'   => 'sometimes|boolean',
-            'status'       => 'sometimes|in:draft,published,closed',
+            'due_at' => 'required|date',
+            'max_score' => 'required|integer|min:1|max:100',
+            'allow_late' => 'sometimes|boolean',
+            'status' => 'sometimes|in:draft,published,closed',
         ];
     }
 
@@ -38,13 +39,13 @@ class StoreAssignmentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title.required'        => 'Judul penugasan wajib diisi.',
-            'due_at.required'       => 'Tenggat waktu pengumpulan (deadline) wajib diisi.',
-            'due_at.date'           => 'Format tenggat waktu tidak valid.',
-            'max_score.required'    => 'Nilai maksimal wajib diisi.',
-            'max_score.integer'     => 'Nilai maksimal harus berupa angka.',
-            'max_score.min'         => 'Nilai maksimal minimal adalah 1.',
-            'max_score.max'         => 'Nilai maksimal tidak boleh lebih dari 100.',
+            'title.required' => 'Judul penugasan wajib diisi.',
+            'due_at.required' => 'Tenggat waktu pengumpulan (deadline) wajib diisi.',
+            'due_at.date' => 'Format tenggat waktu tidak valid.',
+            'max_score.required' => 'Nilai maksimal wajib diisi.',
+            'max_score.integer' => 'Nilai maksimal harus berupa angka.',
+            'max_score.min' => 'Nilai maksimal minimal adalah 1.',
+            'max_score.max' => 'Nilai maksimal tidak boleh lebih dari 100.',
         ];
     }
 }

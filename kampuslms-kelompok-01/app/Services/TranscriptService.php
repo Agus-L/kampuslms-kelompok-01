@@ -33,13 +33,13 @@ class TranscriptService
                 'lecturer:id,name,nim_nip',
                 'assignments' => function ($q) {
                     $q->select(['id', 'course_id', 'title', 'max_score', 'due_at', 'status'])
-                      ->where('status', 'published')
-                      ->orderBy('due_at', 'asc');
+                        ->where('status', 'published')
+                        ->orderBy('due_at', 'asc');
                 },
                 'assignments.submissions' => function ($q) use ($student) {
                     $q->select(['id', 'assignment_id', 'user_id', 'submitted_at', 'is_late'])
-                      ->where('user_id', $student->id)
-                      ->with(['grade:id,submission_id,score,feedback,graded_at']);
+                        ->where('user_id', $student->id)
+                        ->with(['grade:id,submission_id,score,feedback,graded_at']);
                 },
             ])
             ->orderBy('code', 'asc')
@@ -47,6 +47,7 @@ class TranscriptService
 
         $courseResults = [];
         $totalCreditsTaken = 0;
+        $totalCreditsGraded = 0;
         $totalCreditsPassed = 0;
         $totalQualityPoints = 0.0;
 
@@ -72,35 +73,39 @@ class TranscriptService
                 $totalCreditsPassed += $sks;
             }
 
-            $qualityPoints = round($sks * $courseGrade['grade_point'], 2);
-            $totalQualityPoints += $qualityPoints;
+            if ($courseGrade['final_score'] !== null) {
+                $totalCreditsGraded += $sks;
+                $qualityPoints = round($sks * $courseGrade['grade_point'], 2);
+                $totalQualityPoints += $qualityPoints;
+            } else {
+                $qualityPoints = 0.0;
+            }
 
             // Akumulasi presensi tugas global
             $globalTotalAssignments += $courseAttendance['total_mandatory'];
-            $globalOnTime           += $courseAttendance['on_time_count'];
-            $globalLate             += $courseAttendance['late_count'];
-            $globalMissing          += $courseAttendance['missing_count'];
-            $globalPending          += $courseAttendance['pending_count'];
+            $globalOnTime += $courseAttendance['on_time_count'];
+            $globalLate += $courseAttendance['late_count'];
+            $globalMissing += $courseAttendance['missing_count'];
+            $globalPending += $courseAttendance['pending_count'];
 
             $courseResults[] = [
-                'id'              => $course->id,
-                'code'            => $course->code,
-                'name'            => $course->name,
-                'sks'             => $sks,
-                'lecturer_name'   => $course->lecturer->name ?? 'Belum Ditentukan',
-                'final_score'     => $courseGrade['final_score'],
-                'letter_grade'    => $courseGrade['letter'],
-                'grade_point'     => $courseGrade['grade_point'],
-                'quality_points'  => $qualityPoints,
-                'is_passed'       => $courseGrade['is_passed'],
-                'attendance'      => $courseAttendance,
+                'id' => $course->id,
+                'code' => $course->code,
+                'name' => $course->name,
+                'sks' => $sks,
+                'lecturer_name' => $course->lecturer->name ?? 'Belum Ditentukan',
+                'final_score' => $courseGrade['final_score'],
+                'letter_grade' => $courseGrade['letter'],
+                'grade_point' => $courseGrade['grade_point'],
+                'quality_points' => $qualityPoints,
+                'is_passed' => $courseGrade['is_passed'],
+                'attendance' => $courseAttendance,
             ];
         }
 
-        // Hitung Indeks Prestasi Kumulatif (IPK)
-        // IPK = Total Angka Mutu / Total SKS Diambil (standar BAN-PT/akademik)
-        $gpa = $totalCreditsTaken > 0
-            ? round($totalQualityPoints / $totalCreditsTaken, 2)
+        // Hitung Indeks Prestasi Kumulatif (IPK) hanya dari mata kuliah yang sudah memiliki nilai akhir
+        $gpa = $totalCreditsGraded > 0
+            ? round($totalQualityPoints / $totalCreditsGraded, 2)
             : 0.00;
 
         // Persentase kehadiran tugas kumulatif
@@ -110,27 +115,27 @@ class TranscriptService
 
         return [
             'student' => [
-                'id'      => $student->id,
-                'name'    => $student->name,
+                'id' => $student->id,
+                'name' => $student->name,
                 'nim_nip' => $student->nim_nip,
-                'email'   => $student->email,
+                'email' => $student->email,
             ],
             'courses' => $courseResults,
             'summary' => [
-                'total_courses'           => count($courseResults),
-                'total_credits_taken'     => $totalCreditsTaken,
-                'total_credits_passed'    => $totalCreditsPassed,
-                'total_quality_points'    => round($totalQualityPoints, 2),
-                'gpa'                     => $gpa,
-                'predicate'               => $this->getPredicate($gpa),
+                'total_courses' => count($courseResults),
+                'total_credits_taken' => $totalCreditsTaken,
+                'total_credits_passed' => $totalCreditsPassed,
+                'total_quality_points' => round($totalQualityPoints, 2),
+                'gpa' => $gpa,
+                'predicate' => $this->getPredicate($gpa),
                 // Statistik Presensi Global
-                'total_assignments'       => $globalTotalAssignments,
-                'on_time_count'           => $globalOnTime,
-                'late_count'              => $globalLate,
-                'missing_count'           => $globalMissing,
-                'pending_count'           => $globalPending,
+                'total_assignments' => $globalTotalAssignments,
+                'on_time_count' => $globalOnTime,
+                'late_count' => $globalLate,
+                'missing_count' => $globalMissing,
+                'pending_count' => $globalPending,
                 'overall_attendance_rate' => $overallAttendanceRate,
-                'attendance_status'       => $this->getAttendanceEvaluation($overallAttendanceRate),
+                'attendance_status' => $this->getAttendanceEvaluation($overallAttendanceRate),
             ],
         ];
     }
@@ -152,23 +157,23 @@ class TranscriptService
                 'students:id,name,nim_nip',
                 'assignments' => function ($q) {
                     $q->select(['id', 'course_id', 'title', 'max_score', 'due_at', 'status'])
-                      ->where('status', 'published')
-                      ->orderBy('due_at', 'asc');
+                        ->where('status', 'published')
+                        ->orderBy('due_at', 'asc');
                 },
                 'assignments.submissions' => function ($q) {
                     $q->select(['id', 'assignment_id', 'user_id', 'submitted_at', 'is_late'])
-                      ->with(['grade:id,submission_id,score,feedback,graded_at']);
+                        ->with(['grade:id,submission_id,score,feedback,graded_at']);
                 },
             ])
             ->orderBy('code', 'asc')
-            ->get(); 
+            ->get();
 
         $courseResults = [];
 
         foreach ($courses as $course) {
-            $assignments    = $course->assignments;
+            $assignments = $course->assignments;
             $allSubmissions = $assignments->flatMap(fn ($a) => $a->submissions);
-            $students       = $course->students->sortBy('nim_nip')->values();
+            $students = $course->students->sortBy('nim_nip')->values();
 
             // Kelompokkan submission satu kali berdasarkan user_id (O(M)) untuk efisiensi memori & CPU
             $submissionsByStudent = $allSubmissions->groupBy('user_id');
@@ -182,7 +187,7 @@ class TranscriptService
                 // Ambil langsung submission mahasiswa berdasarkan user_id (O(1) lookup)
                 $studentSubmissions = $submissionsByStudent->get($student->id, collect());
 
-                $grade      = $this->calculateCourseGrade($assignments, $studentSubmissions);
+                $grade = $this->calculateCourseGrade($assignments, $studentSubmissions);
                 $attendance = $this->calculateTaskAttendance($assignments, $studentSubmissions);
 
                 if ($grade['final_score'] !== null) {
@@ -195,17 +200,17 @@ class TranscriptService
                 }
 
                 $studentResults[] = [
-                    'id'              => $student->id,
-                    'name'            => $student->name,
-                    'nim_nip'         => $student->nim_nip,
-                    'final_score'     => $grade['final_score'],
-                    'letter_grade'    => $grade['letter'],
-                    'grade_point'     => $grade['grade_point'],
-                    'is_passed'       => $grade['is_passed'],
+                    'id' => $student->id,
+                    'name' => $student->name,
+                    'nim_nip' => $student->nim_nip,
+                    'final_score' => $grade['final_score'],
+                    'letter_grade' => $grade['letter'],
+                    'grade_point' => $grade['grade_point'],
+                    'is_passed' => $grade['is_passed'],
                     'attendance_rate' => $attendance['attendance_rate'],
-                    'on_time_count'   => $attendance['on_time_count'],
-                    'late_count'      => $attendance['late_count'],
-                    'missing_count'   => $attendance['missing_count'],
+                    'on_time_count' => $attendance['on_time_count'],
+                    'late_count' => $attendance['late_count'],
+                    'missing_count' => $attendance['missing_count'],
                     'total_mandatory' => $attendance['total_mandatory'],
                 ];
             }
@@ -220,31 +225,31 @@ class TranscriptService
                 : 0.0;
 
             $courseResults[] = [
-                'id'            => $course->id,
-                'code'          => $course->code,
-                'name'          => $course->name,
-                'sks'           => (int) $course->sks,
+                'id' => $course->id,
+                'code' => $course->code,
+                'name' => $course->name,
+                'sks' => (int) $course->sks,
                 'total_students' => $totalStudents,
-                'avg_score'     => $avgScore,
-                'avg_grade'     => $avgScore !== null ? $this->scoreToGrade($avgScore)['letter'] : '—',
-                'pass_rate'     => $passRate,
-                'passed_count'  => $passedCount,
-                'students'      => $studentResults,
+                'avg_score' => $avgScore,
+                'avg_grade' => $avgScore !== null ? $this->scoreToGrade($avgScore)['letter'] : '—',
+                'pass_rate' => $passRate,
+                'passed_count' => $passedCount,
+                'students' => $studentResults,
             ];
         }
         $totalAllStudents = collect($courseResults)->sum('total_students');
-        
+
         return [
             'lecturer' => [
-                'id'      => $lecturer->id,
-                'name'    => $lecturer->name,
+                'id' => $lecturer->id,
+                'name' => $lecturer->name,
                 'nim_nip' => $lecturer->nim_nip,
-                'email'   => $lecturer->email,
+                'email' => $lecturer->email,
             ],
-            'courses'              => $courseResults,
-            'total_courses'        => count($courseResults),
+            'courses' => $courseResults,
+            'total_courses' => count($courseResults),
             'total_students_count' => $totalAllStudents,
-            'academic_period'      => config('academic.current_period', '2025/2026 Genap'),
+            'academic_period' => config('academic.current_period', '2025/2026 Genap'),
         ];
     }
 
@@ -263,8 +268,8 @@ class TranscriptService
             ->where('status', 'published')
             ->with(['submissions' => function ($q) use ($student) {
                 $q->select(['id', 'assignment_id', 'user_id', 'submitted_at', 'is_late', 'original_name'])
-                  ->where('user_id', $student->id)
-                  ->with(['grade:id,submission_id,score,feedback,graded_at']);
+                    ->where('user_id', $student->id)
+                    ->with(['grade:id,submission_id,score,feedback,graded_at']);
             }])
             ->orderBy('due_at', 'asc')
             ->get();
@@ -295,18 +300,18 @@ class TranscriptService
             }
 
             $assignmentDetails[] = [
-                'id'                => $assignment->id,
-                'title'             => $assignment->title,
-                'max_score'         => $assignment->max_score,
-                'due_at'            => $assignment->due_at,
-                'status_key'        => $statusKey,
-                'status_label'      => $statusLabel,
-                'is_submitted'      => (bool) $sub,
-                'submitted_at'      => $sub?->submitted_at,
-                'is_late'           => (bool) ($sub?->is_late),
-                'score'             => $grade?->score !== null ? (float) $grade->score : null,
-                'feedback'          => $grade?->feedback,
-                'graded_at'         => $grade?->graded_at,
+                'id' => $assignment->id,
+                'title' => $assignment->title,
+                'max_score' => $assignment->max_score,
+                'due_at' => $assignment->due_at,
+                'status_key' => $statusKey,
+                'status_label' => $statusLabel,
+                'is_submitted' => (bool) $sub,
+                'submitted_at' => $sub?->submitted_at,
+                'is_late' => (bool) ($sub?->is_late),
+                'score' => $grade?->score !== null ? (float) $grade->score : null,
+                'feedback' => $grade?->feedback,
+                'graded_at' => $grade?->graded_at,
             ];
         }
 
@@ -315,24 +320,24 @@ class TranscriptService
 
         return [
             'student' => [
-                'id'      => $student->id,
-                'name'    => $student->name,
+                'id' => $student->id,
+                'name' => $student->name,
                 'nim_nip' => $student->nim_nip,
-                'email'   => $student->email,
+                'email' => $student->email,
             ],
             'course' => [
-                'id'            => $course->id,
-                'code'          => $course->code,
-                'name'          => $course->name,
-                'sks'           => $sks,
+                'id' => $course->id,
+                'code' => $course->code,
+                'name' => $course->name,
+                'sks' => $sks,
                 'lecturer_name' => $course->lecturer->name ?? 'Belum Ditentukan',
             ],
             'grade' => array_merge($courseGrade, [
-                'sks'            => $sks,
+                'sks' => $sks,
                 'quality_points' => $qualityPoints,
             ]),
-            'attendance'   => $courseAttendance,
-            'assignments'  => $assignmentDetails,
+            'attendance' => $courseAttendance,
+            'assignments' => $assignmentDetails,
         ];
     }
 
@@ -348,7 +353,7 @@ class TranscriptService
         }
 
         $totalEarned = 0.0;
-        $totalMax    = 0.0;
+        $totalMax = 0.0;
         $gradedCount = 0;
 
         foreach ($assignments as $assignment) {
@@ -388,7 +393,7 @@ class TranscriptService
     public function calculateTaskAttendance(Collection $assignments, Collection $submissions): array
     {
         $onTimeCount = 0;
-        $lateCount   = 0;
+        $lateCount = 0;
         $missingCount = 0;
         $pendingCount = 0;
 
@@ -423,15 +428,15 @@ class TranscriptService
 
         return [
             'total_assignments' => $assignments->count(),
-            'total_mandatory'   => $totalMandatory,
-            'on_time_count'     => $onTimeCount,
-            'late_count'        => $lateCount,
-            'missing_count'     => $missingCount,
-            'pending_count'     => $pendingCount,
-            'attendance_rate'   => $attendanceRate,
-            'punctuality_rate'  => $punctualityRate,
-            'status_label'      => $this->getAttendanceEvaluation($attendanceRate),
-            'is_eligible'       => $attendanceRate >= 75.0, // Syarat minimal kehadiran 75%
+            'total_mandatory' => $totalMandatory,
+            'on_time_count' => $onTimeCount,
+            'late_count' => $lateCount,
+            'missing_count' => $missingCount,
+            'pending_count' => $pendingCount,
+            'attendance_rate' => $attendanceRate,
+            'punctuality_rate' => $punctualityRate,
+            'status_label' => $this->getAttendanceEvaluation($attendanceRate),
+            'is_eligible' => $attendanceRate >= 75.0, // Syarat minimal kehadiran 75%
         ];
     }
 
@@ -442,66 +447,66 @@ class TranscriptService
     {
         if ($score === null) {
             return [
-                'letter'      => '—',
+                'letter' => '—',
                 'grade_point' => 0.00,
-                'is_passed'   => false,
+                'is_passed' => false,
                 'description' => 'Belum Ada Penilaian',
             ];
         }
 
         return match (true) {
             $score >= 85.0 => [
-                'letter'      => 'A',
+                'letter' => 'A',
                 'grade_point' => 4.00,
-                'is_passed'   => true,
+                'is_passed' => true,
                 'description' => 'Sangat Baik',
             ],
             $score >= 80.0 => [
-                'letter'      => 'A-',
+                'letter' => 'A-',
                 'grade_point' => 3.75,
-                'is_passed'   => true,
+                'is_passed' => true,
                 'description' => 'Sangat Baik',
             ],
             $score >= 75.0 => [
-                'letter'      => 'B+',
+                'letter' => 'B+',
                 'grade_point' => 3.50,
-                'is_passed'   => true,
+                'is_passed' => true,
                 'description' => 'Baik',
             ],
             $score >= 70.0 => [
-                'letter'      => 'B',
+                'letter' => 'B',
                 'grade_point' => 3.00,
-                'is_passed'   => true,
+                'is_passed' => true,
                 'description' => 'Baik',
             ],
             $score >= 65.0 => [
-                'letter'      => 'B-',
+                'letter' => 'B-',
                 'grade_point' => 2.75,
-                'is_passed'   => true,
+                'is_passed' => true,
                 'description' => 'Cukup Baik',
             ],
             $score >= 60.0 => [
-                'letter'      => 'C+',
+                'letter' => 'C+',
                 'grade_point' => 2.50,
-                'is_passed'   => true,
+                'is_passed' => true,
                 'description' => 'Cukup',
             ],
             $score >= 55.0 => [
-                'letter'      => 'C',
+                'letter' => 'C',
                 'grade_point' => 2.00,
-                'is_passed'   => true,
+                'is_passed' => true,
                 'description' => 'Cukup',
             ],
             $score >= 40.0 => [
-                'letter'      => 'D',
+                'letter' => 'D',
                 'grade_point' => 1.00,
-                'is_passed'   => false,
+                'is_passed' => false,
                 'description' => 'Kurang (Tidak Lulus)',
             ],
             default => [
-                'letter'      => 'E',
+                'letter' => 'E',
                 'grade_point' => 0.00,
-                'is_passed'   => false,
+                'is_passed' => false,
                 'description' => 'Gagal',
             ],
         };
@@ -517,7 +522,7 @@ class TranscriptService
             $gpa >= 3.01 => 'Sangat Memuaskan',
             $gpa >= 2.76 => 'Memuaskan',
             $gpa >= 2.00 => 'Cukup',
-            default      => 'Kurang Memuaskan',
+            default => 'Kurang Memuaskan',
         };
     }
 
@@ -529,8 +534,7 @@ class TranscriptService
         return match (true) {
             $rate >= 85.0 => 'Sangat Baik',
             $rate >= 75.0 => 'Baik (Memenuhi Syarat)',
-            default       => 'Peringatan (Di Bawah 75%)',
+            default => 'Peringatan (Di Bawah 75%)',
         };
     }
 }
-

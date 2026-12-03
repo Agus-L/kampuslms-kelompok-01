@@ -18,7 +18,7 @@ use Throwable;
  * Tanpa queue, puluhan/ratusan INSERT ke tabel notifications +
  * koneksi SMTP akan memblokir siklus request HTTP.
  *
- * @see \App\Events\AssignmentPublished
+ * @see AssignmentPublished
  */
 
 // 1. "implements ShouldQueue" membuat listener ini dikirim ke antrean (tabel 'jobs'),
@@ -70,10 +70,10 @@ class SendAssignmentPublishedNotification implements ShouldQueue
     public function failed(AssignmentPublished $event, Throwable $exception): void
     {
         Log::error('SendAssignmentPublishedNotification gagal setelah semua retry.', [
-            'assignment_id'    => $event->assignment->id,
+            'assignment_id' => $event->assignment->id,
             'assignment_title' => $event->assignment->title,
-            'course_id'        => $event->assignment->course_id,
-            'error'            => $exception->getMessage(),
+            'course_id' => $event->assignment->course_id,
+            'error' => $exception->getMessage(),
         ]);
     }
 }

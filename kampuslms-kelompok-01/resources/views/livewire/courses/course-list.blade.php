@@ -52,7 +52,7 @@
     <div class="search-filter-bar">
         <div class="search-filter-form" style="display: flex; gap: 0.75rem; flex-wrap: wrap; width: 100%;">
             {{-- Input Pencarian Realtime --}}
-            <div class="search-input-wrapper" style="flex: 1; min-width: 260px; position: relative;">
+            <div class="search-input-wrapper" style="flex: 1; min-width: min(100%, 260px); position: relative;">
                 <span class="search-icon">🔍</span>
                 <input
                     type="text"
@@ -69,10 +69,10 @@
             {{-- Filter Status Realtime --}}
             <select wire:model.live="status" class="filter-select" aria-label="Filter status">
                 <option value="">Semua Status</option>
-                <option value="active">Active (Aktif)</option>
+                <option value="active">Aktif</option>
                 @if(!auth()->check() || auth()->user()->role !== 'mahasiswa')
-                <option value="draft">Draft (Konsep)</option>
-                <option value="archived">Archived (Arsip)</option>
+                <option value="draft">Draft</option>
+                <option value="archived">Diarsipkan</option>
                 @endif
             </select>
 
@@ -132,7 +132,7 @@
                             📖 {{ $course->code }}
                         </span>
                         <span class="course-status course-status-{{ $course->status }}">
-                            {{ ucfirst($course->status) }}
+                            {{ $course->status === 'active' ? 'Aktif' : ($course->status === 'draft' ? 'Draft' : 'Diarsipkan') }}
                         </span>
                     </div>
 

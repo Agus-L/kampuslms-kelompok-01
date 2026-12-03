@@ -9,8 +9,6 @@ use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -32,9 +30,13 @@ class DosenSecurityAccessTest extends TestCase
     use RefreshDatabase;
 
     protected User $dosenPengampu;
+
     protected User $dosenLain;
+
     protected User $mahasiswa;
+
     protected Course $courseMilikPengampu;
+
     protected Course $courseMilikDosenLain;
 
     protected function setUp(): void
@@ -55,14 +57,14 @@ class DosenSecurityAccessTest extends TestCase
         // Course milik Dosen A
         $this->courseMilikPengampu = Course::factory()->create([
             'lecturer_id' => $this->dosenPengampu->id,
-            'status'      => 'active',
+            'status' => 'active',
         ]);
         $this->courseMilikPengampu->students()->attach($this->mahasiswa->id, ['enrolled_at' => now()]);
 
         // Course milik Dosen B
         $this->courseMilikDosenLain = Course::factory()->create([
             'lecturer_id' => $this->dosenLain->id,
-            'status'      => 'active',
+            'status' => 'active',
         ]);
     }
 
@@ -103,7 +105,7 @@ class DosenSecurityAccessTest extends TestCase
     public function test_dosen_lain_ditolak_melihat_detail_materi_dosen_lain(): void
     {
         $material = Material::factory()->create([
-            'course_id'   => $this->courseMilikPengampu->id,
+            'course_id' => $this->courseMilikPengampu->id,
             'uploaded_by' => $this->dosenPengampu->id,
         ]);
 
@@ -116,15 +118,15 @@ class DosenSecurityAccessTest extends TestCase
     public function test_dosen_lain_ditolak_mengubah_materi_dosen_lain(): void
     {
         $material = Material::factory()->create([
-            'course_id'   => $this->courseMilikPengampu->id,
+            'course_id' => $this->courseMilikPengampu->id,
             'uploaded_by' => $this->dosenPengampu->id,
         ]);
 
         $response = $this->actingAs($this->dosenLain)
             ->put(route('dosen.materials.update', $material), [
-                'title'       => 'Judul Dibajak',
+                'title' => 'Judul Dibajak',
                 'description' => 'Dosen lain mencoba mengubah materi.',
-                'type'        => 'file',
+                'type' => 'file',
             ]);
 
         $response->assertStatus(403);
@@ -134,7 +136,7 @@ class DosenSecurityAccessTest extends TestCase
     public function test_dosen_lain_ditolak_menghapus_materi_dosen_lain(): void
     {
         $material = Material::factory()->create([
-            'course_id'   => $this->courseMilikPengampu->id,
+            'course_id' => $this->courseMilikPengampu->id,
             'uploaded_by' => $this->dosenPengampu->id,
         ]);
 
@@ -167,12 +169,12 @@ class DosenSecurityAccessTest extends TestCase
     {
         $response = $this->actingAs($this->dosenLain)
             ->post(route('dosen.courses.assignments.store', $this->courseMilikPengampu), [
-                'title'        => 'Tugas Ilegal dari Dosen Lain',
+                'title' => 'Tugas Ilegal dari Dosen Lain',
                 'instructions' => 'Mencoba menyisipkan tugas.',
-                'due_at'       => now()->addDays(3)->format('Y-m-d H:i:s'),
-                'max_score'    => 100,
-                'allow_late'   => 0,
-                'status'       => 'published',
+                'due_at' => now()->addDays(3)->format('Y-m-d H:i:s'),
+                'max_score' => 100,
+                'allow_late' => 0,
+                'status' => 'published',
             ]);
 
         $response->assertStatus(403);
@@ -204,12 +206,12 @@ class DosenSecurityAccessTest extends TestCase
 
         $response = $this->actingAs($this->dosenLain)
             ->put(route('dosen.assignments.update', $assignment), [
-                'title'        => 'Tugas Diubah Paksa',
+                'title' => 'Tugas Diubah Paksa',
                 'instructions' => 'Instruksi diretas.',
-                'due_at'       => now()->addDay()->format('Y-m-d H:i:s'),
-                'max_score'    => 100,
-                'allow_late'   => 0,
-                'status'       => 'published',
+                'due_at' => now()->addDay()->format('Y-m-d H:i:s'),
+                'max_score' => 100,
+                'allow_late' => 0,
+                'status' => 'published',
             ]);
 
         $response->assertStatus(403);
@@ -259,7 +261,7 @@ class DosenSecurityAccessTest extends TestCase
 
         $submission = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswa->id,
+            'user_id' => $this->mahasiswa->id,
         ]);
 
         $response = $this->actingAs($this->dosenLain)
@@ -282,24 +284,24 @@ class DosenSecurityAccessTest extends TestCase
 
         $submission = Submission::factory()->create([
             'assignment_id' => $assignment->id,
-            'user_id'       => $this->mahasiswa->id,
+            'user_id' => $this->mahasiswa->id,
         ]);
 
         $grade = Grade::factory()->create([
             'submission_id' => $submission->id,
-            'graded_by'     => $this->dosenPengampu->id,
-            'score'         => 85,
+            'graded_by' => $this->dosenPengampu->id,
+            'score' => 85,
         ]);
 
         $response = $this->actingAs($this->dosenLain)
             ->put(route('dosen.grades.update', $grade), [
-                'score'    => 50,
+                'score' => 50,
                 'feedback' => 'Nilai diubah paksa oleh dosen lain.',
             ]);
 
         $response->assertStatus(403);
         $this->assertDatabaseHas('grades', [
-            'id'    => $grade->id,
+            'id' => $grade->id,
             'score' => 85, // Nilai tetap tidak berubah
         ]);
     }

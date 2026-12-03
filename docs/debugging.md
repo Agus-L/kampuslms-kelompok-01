@@ -1,10 +1,6 @@
 # Dokumentasi Analisis Debugging dan Uji Regresi (Minggu 14)
 
-## Identitas Mahasiswa
-
-Nama: Anastasya Salsabila Khoirunnisa  
-NIM: 10241009  
-Peran: Pengembang 5 (Dokumentasi Bug & Pengawal CI)  
+Dokumentasi Bug & Pengawal CI
 
 ---
 

@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources\V1;
 
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
 /**
@@ -29,8 +28,8 @@ class PaginatedResourceCollection extends ResourceCollection
         return [
             'meta' => [
                 'current_page' => (int) $paginated['current_page'],
-                'last_page'    => (int) $paginated['last_page'],
-                'total'        => (int) $paginated['total'],
+                'last_page' => (int) $paginated['last_page'],
+                'total' => (int) $paginated['total'],
             ],
         ];
     }

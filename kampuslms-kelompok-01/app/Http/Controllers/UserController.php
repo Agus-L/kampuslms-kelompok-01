@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -35,22 +36,21 @@ class UserController extends Controller
             ->pluck('total', 'role');
 
         $stats = [
-            'total'     => (int) $roleCounts->sum(),
-            'admin'     => (int) ($roleCounts['admin'] ?? 0),
-            'dosen'     => (int) ($roleCounts['dosen'] ?? 0),
+            'total' => (int) $roleCounts->sum(),
+            'admin' => (int) ($roleCounts['admin'] ?? 0),
+            'dosen' => (int) ($roleCounts['dosen'] ?? 0),
             'mahasiswa' => (int) ($roleCounts['mahasiswa'] ?? 0),
         ];
 
         $query = User::query()
             ->when($request->filled('q'), function ($query) use ($request) {
                 $query->where(function ($sub) use ($request) {
-                    $sub->where('name', 'like', '%' . $request->q . '%')
-                        ->orWhere('email', 'like', '%' . $request->q . '%')
-                        ->orWhere('nim_nip', 'like', '%' . $request->q . '%');
+                    $sub->where('name', 'like', '%'.$request->q.'%')
+                        ->orWhere('email', 'like', '%'.$request->q.'%')
+                        ->orWhere('nim_nip', 'like', '%'.$request->q.'%');
                 });
             })
-            ->when($request->filled('role'), fn ($query) =>
-                $query->where('role', $request->role))
+            ->when($request->filled('role'), fn ($query) => $query->where('role', $request->role))
             ->orderBy('name');
 
         // Hitung halaman kemunculan pertama tiap huruf abjad untuk navigasi cepat
@@ -58,7 +58,7 @@ class UserController extends Controller
         $letterPages = [];
         foreach ($allMatchingNames as $index => $name) {
             $char = strtoupper(substr(trim($name), 0, 1));
-            if (!isset($letterPages[$char])) {
+            if (! isset($letterPages[$char])) {
                 $letterPages[$char] = (int) floor($index / 15) + 1;
             }
         }
@@ -90,19 +90,19 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => 'required|email|max:255|unique:users,email',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'nim_nip'  => 'nullable|string|max:50|unique:users,nim_nip',
-            'role'     => ['required', Rule::in(['admin', 'dosen', 'mahasiswa'])],
+            'nim_nip' => 'nullable|string|max:50|unique:users,nim_nip',
+            'role' => ['required', Rule::in(['admin', 'dosen', 'mahasiswa'])],
         ]);
 
         // Mass assignment hanya untuk kolom yang ada di $fillable
-        $user = new User();
-        $user->name     = $validated['name'];
-        $user->email    = $validated['email'];
+        $user = new User;
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
         $user->password = $validated['password'];
-        $user->nim_nip  = $validated['nim_nip'] ?? null;
+        $user->nim_nip = $validated['nim_nip'] ?? null;
 
         // Role diisi secara EKSPLISIT — bukan mass assignment
         $user->role = $validated['role'];
@@ -110,7 +110,7 @@ class UserController extends Controller
         $user->save();
 
         return redirect()->route('admin.users.index')
-                         ->with('success', 'Pengguna "' . $user->name . '" berhasil ditambahkan.');
+            ->with('success', 'Pengguna "'.$user->name.'" berhasil ditambahkan.');
     }
 
     /**
@@ -136,17 +136,17 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $validated = $request->validate([
-            'name'     => 'required|string|max:255',
-            'email'    => [
+            'name' => 'required|string|max:255',
+            'email' => [
                 'required', 'email', 'max:255',
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
             'password' => 'nullable|string|min:8|confirmed',
-            'nim_nip'  => [
+            'nim_nip' => [
                 'nullable', 'string', 'max:50',
                 Rule::unique('users', 'nim_nip')->ignore($user->id),
             ],
-            'role'     => ['required', Rule::in(['admin', 'dosen', 'mahasiswa'])],
+            'role' => ['required', Rule::in(['admin', 'dosen', 'mahasiswa'])],
         ]);
 
         // Keamanan: Cegah self-demotion / penghapusan privilege satu-satunya Administrator
@@ -160,11 +160,11 @@ class UserController extends Controller
         }
 
         // Mass assignment hanya untuk kolom yang ada di $fillable
-        $user->name  = $validated['name'];
+        $user->name = $validated['name'];
         $user->email = $validated['email'];
 
         // Password hanya diupdate jika diisi
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $user->password = $validated['password'];
         }
 
@@ -176,7 +176,7 @@ class UserController extends Controller
         $user->save();
 
         return redirect()->route('admin.users.index')
-                         ->with('success', 'Pengguna "' . $user->name . '" berhasil diperbarui.');
+            ->with('success', 'Pengguna "'.$user->name.'" berhasil diperbarui.');
     }
 
     /**
@@ -189,7 +189,7 @@ class UserController extends Controller
         // Keamanan: Cegah pengguna menghapus akunnya sendiri jika sedang login
         if (auth()->check() && auth()->id() === $user->id) {
             return redirect()->route('admin.users.index')
-                             ->with('error', 'Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif.');
+                ->with('error', 'Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif.');
         }
 
         // Keamanan: Cegah penghapusan satu-satunya Administrator
@@ -197,7 +197,7 @@ class UserController extends Controller
             $adminCount = User::where('role', 'admin')->whereNull('deleted_at')->count();
             if ($adminCount <= 1) {
                 return redirect()->route('admin.users.index')
-                                 ->with('error', 'Tidak dapat menghapus satu-satunya Administrator yang tersisa.');
+                    ->with('error', 'Tidak dapat menghapus satu-satunya Administrator yang tersisa.');
             }
         }
 
@@ -206,10 +206,10 @@ class UserController extends Controller
             $user->delete();
 
             return redirect()->route('admin.users.index')
-                             ->with('success', 'Pengguna "' . $name . '" berhasil dihapus.');
-        } catch (\Illuminate\Database\QueryException $e) {
+                ->with('success', 'Pengguna "'.$name.'" berhasil dihapus.');
+        } catch (QueryException $e) {
             return redirect()->route('admin.users.index')
-                             ->with('error', 'Gagal menghapus pengguna. Pastikan tidak ada data terkait.');
+                ->with('error', 'Gagal menghapus pengguna. Pastikan tidak ada data terkait.');
         }
     }
 }

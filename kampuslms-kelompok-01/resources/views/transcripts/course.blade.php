@@ -68,8 +68,8 @@
             <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main, #f8fafc); margin-bottom: 1rem;">
                 📚 Prestasi Akademik Mata Kuliah
             </h2>
-            <div style="overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                <table style="width: 100%; min-width: 560px; border-collapse: collapse; text-align: left;">
                     <thead>
                         <tr style="border-bottom: 1px solid var(--card-border, #334155); color: var(--text-muted, #94a3b8); font-size: 0.85rem;">
                             <th style="padding: 0.75rem; width: 5%; text-align: center;">No</th>
@@ -105,8 +105,8 @@
                 </div>
             </div>
 
-            <div style="overflow-x: auto;">
-                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                <table style="width: 100%; min-width: 720px; border-collapse: collapse; text-align: left;">
                     <thead>
                         <tr style="border-bottom: 1px solid var(--card-border, #334155); color: var(--text-muted, #94a3b8); font-size: 0.85rem;">
                             <th style="padding: 0.75rem; width: 5%; text-align: center;">No</th>
@@ -170,8 +170,10 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" style="padding: 2rem; text-align: center; color: var(--text-muted, #94a3b8);">
-                                    Belum ada tugas yang dipublikasikan pada mata kuliah ini.
+                                <td colspan="7" style="padding: 2.25rem 1rem; text-align: center; color: var(--text-muted, #94a3b8);">
+                                    <div style="font-size: 2rem; margin-bottom: 0.35rem;">📝</div>
+                                    <div style="font-weight: 700; color: var(--text-main, #f8fafc); margin-bottom: 0.25rem;">Belum Ada Penugasan yang Dipublikasikan</div>
+                                    <div style="font-size: 0.88rem;">Rincian nilai dan rekap presensi tugas akan tampil otomatis setelah dosen menerbitkan tugas di mata kuliah ini.</div>
                                 </td>
                             </tr>
                         @endforelse

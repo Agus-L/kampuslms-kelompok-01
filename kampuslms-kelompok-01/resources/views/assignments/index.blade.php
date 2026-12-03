@@ -36,7 +36,7 @@
         @php
             $rolePrefix = auth()->user()->role === 'dosen' ? 'dosen' : 'mahasiswa';
         @endphp
-        <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--card-border, #334155); padding-bottom: 0.75rem;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--card-border, #334155); padding-bottom: 0.75rem;">
             <a href="{{ route($rolePrefix . '.courses.materials.index', $course) }}"
                style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1.1rem; border-radius: 0.5rem; font-weight: 600; font-size: 0.9rem; text-decoration: none; background: var(--card-bg, #1e293b); color: var(--text-muted, #94a3b8); border: 1px solid var(--card-border, #334155);">
                 📑 Materi Kuliah
@@ -47,26 +47,33 @@
             </a>
         </div>
 
-        {{-- Flash message --}}
-        @if (session('success'))
-            <div style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; padding: 0.85rem 1.25rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
-                ✓ {{ session('success') }}
-            </div>
-        @endif
-
         {{-- List Tugas --}}
         @if ($assignments->isEmpty())
-            <div style="text-align: center; padding: 3rem 1rem; background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 1rem; color: var(--text-muted, #94a3b8);">
-                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📋</div>
-                <h3 style="color: var(--text-main, #f8fafc); font-weight: 700; margin-bottom: 0.25rem;">Belum Ada Tugas</h3>
-                <p>Tidak ada penugasan aktif untuk mata kuliah ini.</p>
-            </div>
+            @can('create', [\App\Models\Assignment::class, $course])
+                <x-empty-state
+                    icon="📋"
+                    title="Belum Ada Tugas"
+                    message="Belum ada penugasan yang dibuat untuk mata kuliah ini. Buat tugas pertama untuk dibagikan ke mahasiswa."
+                    :actionUrl="route('dosen.courses.assignments.create', $course)"
+                    actionLabel="+ Buat Tugas Baru"
+                    :secondaryUrl="route('dosen.courses.show', $course)"
+                    secondaryLabel="← Detail MK"
+                />
+            @else
+                <x-empty-state
+                    icon="📋"
+                    title="Belum Ada Tugas"
+                    message="Belum ada tugas yang diterbitkan untuk mata kuliah ini. Dosen akan menambahkannya nanti."
+                    :actionUrl="route('mahasiswa.courses.show', $course)"
+                    actionLabel="← Kembali ke Detail MK"
+                />
+            @endcan
         @else
             <div style="display: grid; gap: 1rem;">
                 @foreach ($assignments as $assignment)
-                    <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 0.75rem; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--card-border, #334155); border-radius: 0.75rem; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                         <div>
-                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.35rem;">
                                 <span style="font-size: 1.2rem;">📝</span>
                                 <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main, #f8fafc); margin: 0;">
                                     {{ $assignment->title }}
@@ -78,16 +85,23 @@
                             <p style="color: var(--text-muted, #94a3b8); font-size: 0.85rem; margin: 0 0 0.5rem 0;">
                                 {{ Str::limit($assignment->instructions, 120) }}
                             </p>
-                            <div style="display: flex; gap: 1rem; font-size: 0.78rem; color: var(--text-muted, #94a3b8);">
-                                <span>⏰ Tenggat: <strong style="color: #f87171;">{{ $assignment->due_at->format('d M Y, H:i') }} WITA</strong></span>
-                                <span>Status: <strong style="color: var(--text-main, #f8fafc);">{{ ucfirst($assignment->status) }}</strong></span>
+                            <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.78rem; color: var(--text-muted, #94a3b8);">
+                                <span>⏰ Tenggat Waktu: <strong style="color: #f87171;">{{ $assignment->due_at ? $assignment->due_at->format('d M Y, H:i') . ' WITA' : 'Tanpa batas waktu' }}</strong></span>
+                                @php
+                                    $statusLabels = [
+                                        'published' => 'Dipublikasikan',
+                                        'draft' => 'Draft',
+                                        'closed' => 'Ditutup',
+                                    ];
+                                @endphp
+                                <span>Status: <strong style="color: var(--text-main, #f8fafc);">{{ $statusLabels[$assignment->status] ?? ucfirst($assignment->status) }}</strong></span>
                             </div>
                         </div>
 
-                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
                             @if(auth()->user()->role === 'dosen')
                                 <a href="{{ route('dosen.assignments.show', $assignment) }}" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.4rem 0.8rem;">
-                                    Detail & Submission
+                                    Detail & Pengumpulan
                                 </a>
                                 @can('update', $assignment)
                                 <a href="{{ route('dosen.assignments.edit', $assignment) }}" class="btn btn-edit" style="font-size: 0.82rem; padding: 0.4rem 0.8rem;">
