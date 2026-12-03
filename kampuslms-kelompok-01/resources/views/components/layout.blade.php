@@ -105,6 +105,10 @@
                        class="nav-link {{ request()->routeIs('mahasiswa.courses.*') ? 'active' : '' }}">
                         Mata Kuliah
                     </a>
+                    <a href="{{ route('mahasiswa.transcript.index') }}"
+                       class="nav-link {{ request()->routeIs('mahasiswa.transcript.*') ? 'active' : '' }}">
+                        Transkrip Nilai
+                    </a>
                 @endif
             @else
                 <a href="{{ route('home') }}"
