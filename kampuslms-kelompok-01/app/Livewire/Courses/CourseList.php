@@ -19,6 +19,11 @@ class CourseList extends Component
 
     public int $perPage = 9;
 
+    public function paginationView(): string
+    {
+        return 'components.livewire-pagination';
+    }
+
     /**
      * Reset pagination when search query changes.
      */
