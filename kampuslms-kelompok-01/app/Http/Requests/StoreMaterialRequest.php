@@ -38,7 +38,7 @@ class StoreMaterialRequest extends FormRequest
             'file' => 'required_if:type,file|file|mimes:pdf,ppt,pptx,doc,docx|max:20480',
 
             // Tautan eksternal — wajib saat type=link
-            'external_url' => 'nullable|required_if:type,link|url|max:2048',
+            'external_url' => 'nullable|required_if:type,link|url:http,https|max:2048',
         ];
     }
 

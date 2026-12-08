@@ -74,7 +74,8 @@
                 </button>
             </form>
 
-            {{-- ── Quick Demo Login Picker (Sangat Berguna untuk Evaluasi Dosen / Interview) ── --}}
+            {{-- ── Quick Demo Login Picker (Hanya non-produksi) ── --}}
+            @if (! app()->isProduction())
             <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--card-border);">
                 <p style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: var(--text-muted); text-align: center; margin-bottom: 0.85rem;">
                     Akses Cepat Akun Demo
@@ -97,6 +98,7 @@
                     </button>
                 </div>
             </div>
+            @endif
 
             <div style="margin-top: 1.5rem; text-align: center;">
                 <p style="font-size: 0.82rem; color: var(--text-muted);">
@@ -107,10 +109,12 @@
 
     </div>
 
+    @if (! app()->isProduction())
     <script>
         function fillDemo(email, password) {
             document.getElementById('login').value = email;
             document.getElementById('password').value = password;
         }
     </script>
+    @endif
 </x-layout>

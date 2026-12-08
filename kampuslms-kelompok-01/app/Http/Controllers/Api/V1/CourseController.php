@@ -31,12 +31,14 @@ class CourseController extends Controller
     {
         $user = $request->user();
 
-        if ($user->role === 'dosen') {
+        if ($user->role === 'admin') {
+            $query = Course::with('lecturer');
+        } elseif ($user->role === 'dosen') {
             // Dosen → mata kuliah yang diampu
             $query = Course::where('lecturer_id', $user->id)->with('lecturer');
         } else {
-            // Mahasiswa → mata kuliah yang diikuti via pivot
-            $query = $user->courses()->with('lecturer');
+            // Mahasiswa → mata kuliah aktif yang diikuti via pivot
+            $query = $user->courses()->where('status', 'active')->with('lecturer');
         }
 
         $paginated = $query->latest()->paginate(15);
@@ -59,20 +61,27 @@ class CourseController extends Controller
             // Admin berhak melihat detail semua mata kuliah
         } elseif ($user->role === 'dosen') {
             abort_unless(
-                $course->lecturer_id === $user->id,
+                (int) $course->lecturer_id === (int) $user->id,
                 403,
                 'Anda tidak memiliki akses ke sumber daya ini.'
             );
         } else {
             abort_unless(
-                $course->students()->where('user_id', $user->id)->exists(),
+                $course->status === 'active' && $course->students()->where('user_id', $user->id)->exists(),
                 403,
                 'Anda tidak memiliki akses ke sumber daya ini.'
             );
         }
 
-        // Eager load counts untuk menghindari N+1
-        $course->loadCount(['materials', 'assignments']);
+        // Eager load counts untuk menghindari N+1 (mahasiswa hanya melihat tugas published)
+        $course->loadCount([
+            'materials',
+            'assignments' => function ($q) use ($user) {
+                if ($user->role === 'mahasiswa') {
+                    $q->where('status', 'published');
+                }
+            },
+        ]);
         $course->load('lecturer');
 
         return new CourseDetailResource($course);

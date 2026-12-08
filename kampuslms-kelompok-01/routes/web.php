@@ -77,12 +77,16 @@ Route::get('/courses', CourseList::class)->name('courses.index');
 // ──────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login']);
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:login');
 
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgotPasswordForm'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->name('password.email');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])
+        ->middleware('throttle:login')
+        ->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.update');
+    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])
+        ->middleware('throttle:login')
+        ->name('password.update');
 
     // Registrasi Publik ditiadakan (Khusus Admin yang mendaftarkan melalui modul Pengguna)
     Route::get('/register', function () {
@@ -96,7 +100,7 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 // Semua route di bawah ini memerlukan login (auth)
 // ══════════════════════════════════════════════════════
 
-Route::middleware(['auth:sanctum,web'])->group(function () {
+Route::middleware(['auth'])->group(function () {
 
     // ──────────────────────────────────────────────────
     // GRUP 1 — Authenticated (Semua Peran)

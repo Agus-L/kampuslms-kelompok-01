@@ -36,11 +36,11 @@ class SubmissionPolicy
         if ($user->role === 'dosen') {
             return $submission->assignment
                 && $submission->assignment->course
-                && $submission->assignment->course->lecturer_id === $user->id;
+                && (int) $submission->assignment->course->lecturer_id === (int) $user->id;
         }
 
         if ($user->role === 'mahasiswa') {
-            return $submission->user_id === $user->id;
+            return (int) $submission->user_id === (int) $user->id;
         }
 
         return false;
@@ -89,7 +89,19 @@ class SubmissionPolicy
      */
     public function update(User $user, Submission $submission): bool
     {
-        if ($user->role !== 'mahasiswa' || $submission->user_id !== $user->id) {
+        if ($user->role !== 'mahasiswa' || (int) $submission->user_id !== (int) $user->id) {
+            return false;
+        }
+
+        $assignment = $submission->assignment;
+        if (! $assignment || $assignment->status !== 'published') {
+            return false;
+        }
+
+        $isEnrolled = $assignment->course
+            && $assignment->course->students()->where('user_id', $user->id)->exists();
+
+        if (! $isEnrolled) {
             return false;
         }
 
@@ -152,11 +164,11 @@ class SubmissionPolicy
         if ($user->role === 'dosen') {
             return $submission->assignment
                 && $submission->assignment->course
-                && $submission->assignment->course->lecturer_id === $user->id;
+                && (int) $submission->assignment->course->lecturer_id === (int) $user->id;
         }
 
         if ($user->role === 'mahasiswa') {
-            return $submission->user_id === $user->id;
+            return (int) $submission->user_id === (int) $user->id;
         }
 
         return false;

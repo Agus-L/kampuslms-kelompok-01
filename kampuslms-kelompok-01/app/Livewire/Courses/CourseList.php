@@ -51,9 +51,22 @@ class CourseList extends Component
 
     public function render()
     {
+        $user = auth()->user();
+        $canSeeAllStatuses = $user && in_array($user->role, ['admin', 'dosen'], true);
+
         $query = Course::query()
             ->with('lecturer')
-            ->withCount(['materials', 'assignments'])
+            ->withCount([
+                'materials',
+                'assignments' => function ($q) use ($canSeeAllStatuses) {
+                    if (! $canSeeAllStatuses) {
+                        $q->where('status', 'published');
+                    }
+                },
+            ])
+            ->when(! $canSeeAllStatuses, function ($q) {
+                $q->where('status', 'active');
+            })
             ->when($this->search !== '', function ($q) {
                 $q->where(function ($sub) {
                     $sub->where('name', 'like', '%'.$this->search.'%')
@@ -63,18 +76,19 @@ class CourseList extends Component
                         });
                 });
             })
-            ->when($this->status !== '', function ($q) {
+            ->when($canSeeAllStatuses && $this->status !== '', function ($q) {
                 $q->where('status', $this->status);
             })
             ->latest();
 
         $courses = $query->paginate($this->perPage);
 
+        $activeCount = Course::where('status', 'active')->count();
         $stats = [
-            'total' => Course::count(),
-            'active' => Course::where('status', 'active')->count(),
-            'draft' => Course::where('status', 'draft')->count(),
-            'archived' => Course::where('status', 'archived')->count(),
+            'total' => $canSeeAllStatuses ? Course::count() : $activeCount,
+            'active' => $activeCount,
+            'draft' => $canSeeAllStatuses ? Course::where('status', 'draft')->count() : 0,
+            'archived' => $canSeeAllStatuses ? Course::where('status', 'archived')->count() : 0,
         ];
 
         return view('livewire.courses.course-list', [

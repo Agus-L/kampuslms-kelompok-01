@@ -27,6 +27,7 @@ class StoreSubmissionRequest extends FormRequest
         $assignment->load('course');
 
         return $user && $user->role === 'mahasiswa' &&
+               $assignment->status === 'published' &&
                $assignment->course->students()->where('user_id', $user->id)->exists();
     }
 
@@ -38,8 +39,8 @@ class StoreSubmissionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => 'required|file|max:20480',
-            'note' => 'nullable|string',
+            'file' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+            'note' => 'nullable|string|max:1000',
         ];
     }
 
@@ -53,7 +54,8 @@ class StoreSubmissionRequest extends FormRequest
         return [
             'file.required' => 'Berkas tugas wajib diunggah.',
             'file.file' => 'Berkas harus berupa file yang valid.',
-            'file.max' => 'Ukuran berkas tidak boleh melebihi 20MB.',
+            'file.mimes' => 'Format berkas harus PDF, DOC, atau DOCX.',
+            'file.max' => 'Ukuran berkas tidak boleh melebihi 5MB.',
         ];
     }
 }

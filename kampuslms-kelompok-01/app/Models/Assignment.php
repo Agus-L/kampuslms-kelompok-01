@@ -70,6 +70,8 @@ class Assignment extends Model
     protected function casts(): array
     {
         return [
+            'course_id' => 'integer',
+            'created_by' => 'integer',
             'due_at' => 'datetime',
             'max_score' => 'integer',
             'allow_late' => 'boolean',

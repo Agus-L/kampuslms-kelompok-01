@@ -29,8 +29,8 @@ class CourseResource extends JsonResource
             'sks' => $this->sks,
             'status' => $this->status,
             'lecturer' => [
-                'id' => $this->lecturer->id,
-                'name' => $this->lecturer->name,
+                'id' => $this->lecturer?->id,
+                'name' => $this->lecturer?->name,
             ],
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
