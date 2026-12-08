@@ -42,7 +42,11 @@ class SendSubmissionGradedNotification implements ShouldQueue
         // Eager-load relasi yang dibutuhkan Notification
         $grade->loadMissing('submission.student', 'submission.assignment.course');
 
-        $student = $grade->submission->student;
+        $student = $grade->submission?->student;
+
+        if (! $student) {
+            return;
+        }
 
         $student->notify(new SubmissionGradedNotification($grade));
     }

@@ -18,7 +18,7 @@ class UpdateAssignmentRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->role === 'dosen';
     }
 
     /**
@@ -29,7 +29,6 @@ class UpdateAssignmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'course_id' => 'sometimes|integer|exists:courses,id',
             'title' => 'sometimes|string|max:255',
             'instructions' => 'sometimes|string',
             'due_at' => 'sometimes|date|after:now',
@@ -47,7 +46,6 @@ class UpdateAssignmentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'course_id.exists' => 'Course tidak ditemukan.',
             'due_at.after' => 'Tenggat waktu harus di masa depan.',
         ];
     }

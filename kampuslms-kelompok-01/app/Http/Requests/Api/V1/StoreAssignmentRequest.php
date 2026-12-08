@@ -20,8 +20,7 @@ class StoreAssignmentRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // Otorisasi role dicek di controller agar bisa return 403 sesuai kontrak
-        return true;
+        return $this->user()?->role === 'dosen';
     }
 
     /**

@@ -30,8 +30,8 @@ class CourseDetailResource extends JsonResource
             'sks' => $this->sks,
             'status' => $this->status,
             'lecturer' => [
-                'id' => $this->lecturer->id,
-                'name' => $this->lecturer->name,
+                'id' => $this->lecturer?->id,
+                'name' => $this->lecturer?->name,
             ],
             'materials_count' => $this->materials_count,
             'assignments_count' => $this->assignments_count,

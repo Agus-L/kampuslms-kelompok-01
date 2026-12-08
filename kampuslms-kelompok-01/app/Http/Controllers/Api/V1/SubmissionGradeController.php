@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Events\SubmissionGraded;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\UpsertGradeRequest;
 use App\Http\Resources\V1\GradeResource;
@@ -39,19 +40,18 @@ class SubmissionGradeController extends Controller
         );
 
         // Cek apakah nilai sudah pernah ada (untuk membedakan status code 201 vs 200)
-        $isNew = ! Grade::where('submission_id', $submission->id)->exists();
+        $grade = Grade::firstOrNew(['submission_id' => $submission->id]);
+        $isNew = ! $grade->exists;
 
-        $grade = Grade::updateOrCreate(
-            ['submission_id' => $submission->id],
-            [
-                'score' => $request->validated('score'),
-                'feedback' => $request->validated('feedback'),
-                'graded_by' => $user->id,
-                'graded_at' => now(),
-            ]
-        );
+        $grade->graded_by = $user->id;
+        $grade->score = $request->validated('score');
+        $grade->feedback = $request->validated('feedback');
+        $grade->graded_at = now();
+        $grade->save();
 
         $grade->load('grader');
+
+        event(new SubmissionGraded($grade));
 
         return (new GradeResource($grade))
             ->response()

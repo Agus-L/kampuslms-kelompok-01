@@ -34,7 +34,7 @@
             <span class="stat-value">{{ $stats['active'] }}</span>
             <span class="stat-label">Aktif</span>
         </div>
-        @if(!auth()->check() || auth()->user()->role !== 'mahasiswa')
+        @if(auth()->check() && in_array(auth()->user()->role, ['admin', 'dosen'], true))
         <div class="stat-item">
             <span class="stat-icon">📝</span>
             <span class="stat-value">{{ $stats['draft'] }}</span>
@@ -70,7 +70,7 @@
             <select wire:model.live="status" class="filter-select" aria-label="Filter status">
                 <option value="">Semua Status</option>
                 <option value="active">Aktif</option>
-                @if(!auth()->check() || auth()->user()->role !== 'mahasiswa')
+                @if(auth()->check() && in_array(auth()->user()->role, ['admin', 'dosen'], true))
                 <option value="draft">Draft</option>
                 <option value="archived">Diarsipkan</option>
                 @endif

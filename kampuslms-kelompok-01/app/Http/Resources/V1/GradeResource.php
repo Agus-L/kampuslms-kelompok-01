@@ -28,7 +28,10 @@ class GradeResource extends JsonResource
             'feedback' => $this->feedback,
             'graded_by' => $this->graded_by,
             'graded_at' => $this->graded_at,
-            'grader' => new UserResource($this->whenLoaded('grader')),
+            'grader' => $this->whenLoaded('grader', fn () => [
+                'id' => $this->grader->id,
+                'name' => $this->grader->name,
+            ]),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

@@ -84,11 +84,15 @@
                     <input type="file" id="file" name="file"
                            class="form-input @error('file') form-input-error @enderror"
                            accept=".pdf,.ppt,.pptx,.doc,.docx"
+                           data-max-mb="20"
                            style="padding: 0.6rem;">
                     <p class="form-hint" style="font-size: 0.8rem; color: var(--text-muted, #94a3b8); margin-top: 0.35rem;">
                         Format: PDF, PPT, PPTX, DOC, DOCX. Maks: <strong>20 MB</strong>.
                         {{ $material->file_path ? 'Kosongkan jika tidak ingin mengganti berkas.' : '' }}
                     </p>
+                    @if (request()->query('upload_error') === 'too_large')
+                        <p class="form-error">Ukuran berkas maksimal 20 MB. Berkas yang Anda unggah terlalu besar untuk diproses server.</p>
+                    @endif
                     @error('file')
                         <p class="form-error">{{ $message }}</p>
                     @enderror

@@ -75,6 +75,8 @@ class AssignmentPublishedNotification extends Notification implements ShouldQueu
      */
     public function toArray(object $notifiable): array
     {
+        $this->assignment->loadMissing('course');
+
         $course = $this->assignment->course;
 
         return [
@@ -93,6 +95,8 @@ class AssignmentPublishedNotification extends Notification implements ShouldQueu
      */
     public function toMail(object $notifiable): MailMessage
     {
+        $this->assignment->loadMissing('course');
+
         $course = $this->assignment->course;
         $dueLabel = $this->assignment->due_at
             ? $this->assignment->due_at->translatedFormat('l, d F Y – H:i')

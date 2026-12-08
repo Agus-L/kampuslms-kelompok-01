@@ -169,7 +169,7 @@ class SubmissionController extends Controller
     {
         Gate::authorize('view', $submission);
 
-        $submission->load(['assignment.course', 'grade.grader']);
+        $submission->load(['student', 'assignment.course', 'grade.grader']);
 
         return view('submissions.show', compact('submission'));
     }
