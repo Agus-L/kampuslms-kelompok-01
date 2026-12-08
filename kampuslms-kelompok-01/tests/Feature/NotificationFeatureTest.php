@@ -9,6 +9,7 @@ use App\Models\Submission;
 use App\Models\User;
 use App\Notifications\SubmissionGradedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -160,5 +161,146 @@ class NotificationFeatureTest extends TestCase
         $response->assertSee('href="/mahasiswa/submissions/7"', false);
         $response->assertSee('href="/mahasiswa/submissions/9"', false);
         $response->assertDontSee('href="kampuslms-kelompok-01-production.up.railway.app/', false);
+    }
+
+    public function test_late_submission_receives_graded_notification_and_detail_link_works(): void
+    {
+        $dosen = User::factory()->create(['role' => 'dosen']);
+        $mahasiswa = User::factory()->create(['role' => 'mahasiswa']);
+
+        $course = Course::factory()->create(['lecturer_id' => $dosen->id, 'status' => 'active']);
+        $course->students()->attach($mahasiswa->id, ['enrolled_at' => now()]);
+
+        $assignment = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'status' => 'published',
+            'due_at' => now()->subHour(),
+            'allow_late' => true,
+            'max_score' => 100,
+        ]);
+
+        $submission = Submission::factory()->create([
+            'assignment_id' => $assignment->id,
+            'user_id' => $mahasiswa->id,
+            'submitted_at' => now(),
+            'is_late' => true,
+        ]);
+
+        // Dosen menilai submission yang terlambat lewat web controller
+        $gradeResponse = $this->actingAs($dosen)->post(
+            route('dosen.submissions.grades.store', $submission),
+            [
+                'score' => 85,
+                'feedback' => 'Sudah baik meskipun terlambat.',
+            ]
+        );
+
+        $gradeResponse->assertRedirect();
+
+        // Mahasiswa menerima notifikasi di database
+        $notification = $mahasiswa->fresh()->notifications()->latest()->first();
+        $this->assertNotNull($notification, 'Mahasiswa harus menerima notifikasi setelah submission terlambat dinilai.');
+        $this->assertSame(SubmissionGradedNotification::class, $notification->type);
+        $this->assertSame("/mahasiswa/submissions/{$submission->id}", $notification->data['action_url']);
+
+        // Halaman pusat notifikasi menampilkan tombol Lihat Rincian yang mengarah ke detail submission
+        $notifPage = $this->actingAs($mahasiswa)->get('/notifications');
+        $notifPage->assertOk();
+        $notifPage->assertSee("href=\"/mahasiswa/submissions/{$submission->id}\"", false);
+        $notifPage->assertSee('Lihat Rincian');
+
+        // Mengikuti tautan Lihat Rincian berhasil menampilkan nilai dan status terlambat
+        $detailPage = $this->actingAs($mahasiswa)->get($notification->data['action_url']);
+        $detailPage->assertOk();
+        $detailPage->assertSee('85');
+        $detailPage->assertSee('Sudah baik meskipun terlambat.');
+        $detailPage->assertSee('Terlambat');
+    }
+
+    public function test_api_grading_late_submission_dispatches_notification(): void
+    {
+        $dosen = User::factory()->create(['role' => 'dosen']);
+        $mahasiswa = User::factory()->create(['role' => 'mahasiswa']);
+
+        $course = Course::factory()->create(['lecturer_id' => $dosen->id, 'status' => 'active']);
+        $course->students()->attach($mahasiswa->id, ['enrolled_at' => now()]);
+
+        $assignment = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'status' => 'published',
+            'due_at' => now()->subDay(),
+            'allow_late' => true,
+            'max_score' => 100,
+        ]);
+
+        $submission = Submission::factory()->create([
+            'assignment_id' => $assignment->id,
+            'user_id' => $mahasiswa->id,
+            'submitted_at' => now(),
+            'is_late' => true,
+        ]);
+
+        $apiResponse = $this->actingAs($dosen, 'sanctum')->putJson(
+            "/api/v1/submissions/{$submission->id}/grade",
+            [
+                'score' => 78,
+                'feedback' => 'Dinilai via API.',
+            ]
+        );
+
+        $apiResponse->assertStatus(201);
+
+        $notification = $mahasiswa->fresh()->notifications()->latest()->first();
+        $this->assertNotNull($notification);
+        $this->assertSame(SubmissionGradedNotification::class, $notification->type);
+        $this->assertSame("/mahasiswa/submissions/{$submission->id}", $notification->data['action_url']);
+    }
+
+    public function test_late_submission_graded_notification_succeeds_through_database_queue_worker(): void
+    {
+        config(['queue.default' => 'database']);
+
+        $dosen = User::factory()->create(['role' => 'dosen']);
+        $mahasiswa = User::factory()->create(['role' => 'mahasiswa']);
+
+        $course = Course::factory()->create(['lecturer_id' => $dosen->id, 'status' => 'active']);
+        $course->students()->attach($mahasiswa->id, ['enrolled_at' => now()]);
+
+        $assignment = Assignment::factory()->create([
+            'course_id' => $course->id,
+            'created_by' => $dosen->id,
+            'status' => 'published',
+            'due_at' => now()->subHours(2),
+            'allow_late' => true,
+            'max_score' => 100,
+        ]);
+
+        $submission = Submission::factory()->create([
+            'assignment_id' => $assignment->id,
+            'user_id' => $mahasiswa->id,
+            'submitted_at' => now(),
+            'is_late' => true,
+        ]);
+
+        $this->actingAs($dosen)->post(
+            route('dosen.submissions.grades.store', $submission),
+            ['score' => 90, 'feedback' => 'Lolos antrean database.']
+        )->assertRedirect();
+
+        // Jalankan queue worker untuk listener dan notification database channel
+        Artisan::call('queue:work', ['--once' => true, '--queue' => 'default']);
+        Artisan::call('queue:work', ['--once' => true, '--queue' => 'default']);
+
+        $notification = $mahasiswa->fresh()->notifications()->latest()->first();
+        $this->assertNotNull($notification, 'Notifikasi database harus tersimpan setelah queue worker berjalan.');
+        $this->assertSame("/mahasiswa/submissions/{$submission->id}", $notification->data['action_url']);
+
+        $this->actingAs($mahasiswa)
+            ->get($notification->data['action_url'])
+            ->assertOk()
+            ->assertSee('90')
+            ->assertSee('Lolos antrean database.');
     }
 }

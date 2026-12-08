@@ -6,6 +6,8 @@ use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Exceptions\PostTooLargeException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -79,6 +81,101 @@ class CustomErrorAndEmptyStateTest extends TestCase
         $response->assertSee('Ke Beranda');
         $response->assertDontSee('RAHASIA_INTERNAL_DB_PASSWORD_XYZ');
         $response->assertDontSee('RuntimeException');
+    }
+
+    public function test_submission_file_exceeding_5mb_shows_friendly_validation_error(): void
+    {
+        $dosen = User::factory()->dosen()->create();
+        $mahasiswa = User::factory()->mahasiswa()->create();
+        $course = Course::factory()->create(['lecturer_id' => $dosen->id, 'status' => 'active']);
+        $course->students()->attach($mahasiswa->id, ['enrolled_at' => now()]);
+        $assignment = Assignment::factory()->active()->create([
+            'course_id' => $course->id,
+            'due_at' => now()->addDays(2),
+        ]);
+
+        // 6000 KB (~5.86 MB) melewati batas 5120 KB
+        $oversizedFile = UploadedFile::fake()->create('tugas_besar.pdf', 6000, 'application/pdf');
+
+        $response = $this->actingAs($mahasiswa)
+            ->from(route('mahasiswa.assignments.submissions.create', $assignment))
+            ->post(route('mahasiswa.assignments.submissions.store', $assignment), [
+                'file' => $oversizedFile,
+            ]);
+
+        $response->assertRedirect(route('mahasiswa.assignments.submissions.create', $assignment));
+        $response->assertSessionHasErrors(['file' => 'Ukuran berkas maksimal 5 MB.']);
+    }
+
+    public function test_post_too_large_exception_redirects_back_to_submission_form_with_inline_notice(): void
+    {
+        $dosen = User::factory()->dosen()->create();
+        $mahasiswa = User::factory()->mahasiswa()->create();
+        $course = Course::factory()->create(['lecturer_id' => $dosen->id, 'status' => 'active']);
+        $course->students()->attach($mahasiswa->id, ['enrolled_at' => now()]);
+        $assignment = Assignment::factory()->active()->create([
+            'course_id' => $course->id,
+            'due_at' => now()->addDays(2),
+        ]);
+
+        Route::post('/mahasiswa/assignments/{assignment}/submissions', function () {
+            throw new PostTooLargeException('The POST data is too large.');
+        });
+
+        $createUrl = "/mahasiswa/assignments/{$assignment->id}/submissions/create";
+
+        $response = $this->actingAs($mahasiswa)
+            ->withHeader('Referer', "http://localhost{$createUrl}")
+            ->post("/mahasiswa/assignments/{$assignment->id}/submissions");
+
+        $response->assertRedirect("{$createUrl}?upload_error=too_large");
+
+        $formPage = $this->actingAs($mahasiswa)->get("{$createUrl}?upload_error=too_large");
+        $formPage->assertOk();
+        $formPage->assertSee('Ukuran berkas maksimal 5 MB.');
+        $formPage->assertSee('data-max-mb="5"', false);
+    }
+
+    public function test_post_too_large_exception_redirects_back_to_material_form_with_20mb_notice(): void
+    {
+        $dosen = User::factory()->dosen()->create();
+        $course = Course::factory()->create(['lecturer_id' => $dosen->id, 'status' => 'active']);
+
+        Route::post('/dosen/courses/{course}/materials', function () {
+            throw new PostTooLargeException('The POST data is too large.');
+        });
+
+        $createUrl = "/dosen/courses/{$course->id}/materials/create";
+
+        $response = $this->actingAs($dosen)
+            ->withHeader('Referer', "http://localhost{$createUrl}")
+            ->post("/dosen/courses/{$course->id}/materials");
+
+        $response->assertRedirect("{$createUrl}?upload_error=too_large");
+
+        $formPage = $this->actingAs($dosen)->get("{$createUrl}?upload_error=too_large");
+        $formPage->assertOk();
+        $formPage->assertSee('Ukuran berkas maksimal 20 MB.');
+        $formPage->assertSee('data-max-mb="20"', false);
+    }
+
+    public function test_post_too_large_exception_renders_413_page_without_referer_and_json_for_api(): void
+    {
+        Route::post('/_uji-error-413', function () {
+            throw new PostTooLargeException('The POST data is too large.');
+        });
+        Route::post('/api/v1/_uji-error-413', function () {
+            throw new PostTooLargeException('The POST data is too large.');
+        });
+
+        $webRes = $this->post('/_uji-error-413');
+        $webRes->assertStatus(413);
+        $webRes->assertSee('413');
+        $webRes->assertSee('Ukuran Berkas Terlalu Besar');
+
+        $apiRes = $this->postJson('/api/v1/_uji-error-413');
+        $apiRes->assertStatus(413);
+        $apiRes->assertJsonStructure(['message', 'errors' => ['file']]);
     }
 
     /* =========================================================================
