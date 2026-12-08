@@ -118,7 +118,6 @@ class TranscriptService
                 'id' => $student->id,
                 'name' => $student->name,
                 'nim_nip' => $student->nim_nip,
-                'email' => $student->email,
             ],
             'courses' => $courseResults,
             'summary' => [
@@ -323,7 +322,6 @@ class TranscriptService
                 'id' => $student->id,
                 'name' => $student->name,
                 'nim_nip' => $student->nim_nip,
-                'email' => $student->email,
             ],
             'course' => [
                 'id' => $course->id,

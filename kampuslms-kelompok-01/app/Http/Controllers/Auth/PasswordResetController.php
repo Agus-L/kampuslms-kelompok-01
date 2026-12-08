@@ -26,32 +26,39 @@ class PasswordResetController extends Controller
     public function sendResetLink(Request $request)
     {
         $request->validate([
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
         ], [
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
-            'email.exists' => 'Alamat email tidak terdaftar di sistem KampusLMS.',
         ]);
 
-        $plainToken = Str::random(60);
+        $user = User::where('email', $request->email)->first();
 
-        DB::table('password_reset_tokens')->updateOrInsert(
-            ['email' => $request->email],
-            [
-                'token' => Hash::make($plainToken),
-                'created_at' => now(),
-            ]
-        );
+        $flashData = [
+            'success' => 'Jika alamat email terdaftar di sistem KampusLMS, tautan pemulihan kata sandi telah disiapkan.',
+        ];
 
-        $resetUrl = route('password.reset', [
-            'token' => $plainToken,
-            'email' => $request->email,
-        ]);
+        if ($user) {
+            $plainToken = Str::random(60);
 
-        return back()->with([
-            'success' => 'Tautan reset kata sandi telah disiapkan.',
-            'reset_url' => $resetUrl,
-        ]);
+            DB::table('password_reset_tokens')->updateOrInsert(
+                ['email' => $user->email],
+                [
+                    'token' => Hash::make($plainToken),
+                    'created_at' => now(),
+                ]
+            );
+
+            // Hanya tampilkan tautan simulasi saat APP_ENV=local (JANGAN di produksi/staging)
+            if (app()->isLocal()) {
+                $flashData['reset_url'] = route('password.reset', [
+                    'token' => $plainToken,
+                    'email' => $user->email,
+                ]);
+            }
+        }
+
+        return back()->with($flashData);
     }
 
     /**
@@ -72,7 +79,7 @@ class PasswordResetController extends Controller
     {
         $request->validate([
             'token' => 'required|string',
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
             'password' => 'required|string|min:8|confirmed',
         ], [
             'password.required' => 'Kata sandi baru wajib diisi.',
@@ -96,7 +103,13 @@ class PasswordResetController extends Controller
             ]);
         }
 
-        $user = User::where('email', $request->email)->firstOrFail();
+        $user = User::where('email', $request->email)->first();
+        if (! $user) {
+            return back()->withInput()->withErrors([
+                'email' => 'Token reset kata sandi tidak valid atau telah kedaluwarsa.',
+            ]);
+        }
+
         $user->password = $request->password;
         $user->save();
 

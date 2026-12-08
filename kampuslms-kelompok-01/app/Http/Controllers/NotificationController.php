@@ -31,7 +31,12 @@ class NotificationController extends Controller
      */
     public function update(Request $request, DatabaseNotification $notification)
     {
-        abort_unless($notification->notifiable_id === $request->user()->id, 403, 'Akses ditolak: notifikasi bukan milik Anda.');
+        abort_unless(
+            (int) $notification->notifiable_id === (int) $request->user()->id
+                && $notification->notifiable_type === $request->user()->getMorphClass(),
+            403,
+            'Akses ditolak: notifikasi bukan milik Anda.'
+        );
 
         $notification->markAsRead();
 

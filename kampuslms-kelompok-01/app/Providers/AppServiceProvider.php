@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Policies\TranscriptPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -30,6 +31,12 @@ class AppServiceProvider extends ServiceProvider
         if (app()->isProduction()) {
             URL::forceScheme('https');
         }
+
+        // Konfigurasi trusted proxies dari config/app.php
+        $trustedProxies = config('app.trusted_proxies', '*');
+        TrustProxies::at(
+            $trustedProxies === '*' ? '*' : array_map('trim', explode(',', (string) $trustedProxies))
+        );
 
         // Mencegah N+1 Query secara otomatis di lingkungan non-produksi (Minggu 11)
         // Di lokal/testing akan melempar exception jika ada relasi yang diakses tanpa eager loading

@@ -28,10 +28,14 @@ class CourseController extends Controller
      */
     public function index(Request $request)
     {
+        Gate::authorize('viewAny', Course::class);
+
         $courses = Course::query()
             ->with('lecturer')
-            ->when($request->filled('q'), fn ($query) => $query->where('name', 'like', '%'.$request->q.'%')
-                ->orWhere('code', 'like', '%'.$request->q.'%'))
+            ->when($request->filled('q'), fn ($query) => $query->where(function ($sub) use ($request) {
+                $sub->where('name', 'like', '%'.$request->q.'%')
+                    ->orWhere('code', 'like', '%'.$request->q.'%');
+            }))
             ->when($request->filled('status'), fn ($query) => $query->where('status', $request->status))
             ->latest()
             ->paginate(15)

@@ -29,7 +29,7 @@ class StoreAssignmentRequest extends FormRequest
             'due_at' => 'required|date',
             'max_score' => 'required|integer|min:1|max:100',
             'allow_late' => 'sometimes|boolean',
-            'status' => 'sometimes|in:draft,published,closed',
+            'status' => 'sometimes|in:draft,published',
         ];
     }
 

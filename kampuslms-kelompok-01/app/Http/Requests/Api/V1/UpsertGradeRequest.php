@@ -17,7 +17,7 @@ class UpsertGradeRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->role === 'dosen';
     }
 
     /**
@@ -27,9 +27,12 @@ class UpsertGradeRequest extends FormRequest
      */
     public function rules(): array
     {
+        $submission = $this->route('submission');
+        $maxScore = $submission?->assignment?->max_score ?? 100;
+
         return [
-            'score' => 'required|numeric|min:0|max:100',
-            'feedback' => 'nullable|string',
+            'score' => ['required', 'numeric', 'min:0', "max:{$maxScore}"],
+            'feedback' => 'nullable|string|max:2000',
         ];
     }
 
@@ -40,11 +43,14 @@ class UpsertGradeRequest extends FormRequest
      */
     public function messages(): array
     {
+        $submission = $this->route('submission');
+        $maxScore = $submission?->assignment?->max_score ?? 100;
+
         return [
             'score.required' => 'Nilai (score) wajib diisi.',
             'score.numeric' => 'Nilai harus berupa angka.',
             'score.min' => 'Nilai minimal adalah 0.',
-            'score.max' => 'Nilai maksimal adalah 100.',
+            'score.max' => "Nilai maksimal adalah {$maxScore}.",
         ];
     }
 }

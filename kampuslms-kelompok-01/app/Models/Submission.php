@@ -63,6 +63,8 @@ class Submission extends Model
     protected function casts(): array
     {
         return [
+            'assignment_id' => 'integer',
+            'user_id' => 'integer',
             'submitted_at' => 'datetime',
             'is_late' => 'boolean',
             'file_size' => 'integer',

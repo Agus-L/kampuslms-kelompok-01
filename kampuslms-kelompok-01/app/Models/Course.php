@@ -73,6 +73,7 @@ class Course extends Model
     protected function casts(): array
     {
         return [
+            'lecturer_id' => 'integer',
             'sks' => 'integer',
         ];
     }

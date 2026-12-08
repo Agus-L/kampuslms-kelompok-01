@@ -102,9 +102,6 @@ class EnrollmentController extends Controller
     public function destroy(string $enrollment)
     {
         $pivot = DB::table('course_user')->where('id', $enrollment)->first();
-        if (! $pivot) {
-            $pivot = DB::table('course_user')->where('user_id', $enrollment)->first();
-        }
 
         if (! $pivot) {
             abort(404, 'Data pendaftaran mahasiswa tidak ditemukan.');

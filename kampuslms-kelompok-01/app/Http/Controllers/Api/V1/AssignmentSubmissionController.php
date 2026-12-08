@@ -62,7 +62,12 @@ class AssignmentSubmissionController extends Controller
         $assignment->load('course');
 
         // Otorisasi sudah dilakukan di StoreSubmissionRequest (403)
-        // Jika sampai ke sini, user adalah mahasiswa terdaftar.
+        // Defense-in-depth: pastikan tugas berstatus published
+        abort_unless(
+            $assignment->status === 'published',
+            403,
+            'Anda tidak memiliki akses ke sumber daya ini.'
+        );
 
         // Cek apakah mahasiswa sudah pernah mengumpulkan tugas ini
         if (Submission::where('assignment_id', $assignment->id)->where('user_id', $user->id)->exists()) {
@@ -80,7 +85,7 @@ class AssignmentSubmissionController extends Controller
         }
 
         $file = $request->file('file');
-        $path = $file->store('submissions', 'public');
+        $path = $file->store("submissions/{$assignment->id}", 'local');
 
         $submission = new Submission;
         $submission->assignment_id = $assignment->id;

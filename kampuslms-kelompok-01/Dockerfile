@@ -61,5 +61,5 @@ COPY supervisord.conf /etc/supervisor/supervisord.conf
 
 EXPOSE 80 8080
 
-# 11. Script startup: sesuaikan port dinamis Railway, buat storage:link, jalankan migrasi & seed, lalu jalankan Supervisor
-CMD ["sh", "-c", "rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* && export PORT=\"${PORT:-8080}\" && sed -i \"s/Listen .*/Listen $PORT/\" /etc/apache2/ports.conf && sed -i \"s/<VirtualHost \\*:.*>/<VirtualHost \\*:$PORT>/\" /etc/apache2/sites-available/000-default.conf && php artisan storage:link --force && php artisan config:clear && php artisan route:clear && php artisan view:clear && (php artisan migrate --force || true) && (php artisan db:seed --force || true) && exec /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf"]
+# 11. Script startup: sesuaikan port dinamis Railway, buat storage:link, jalankan migrasi, lalu jalankan Supervisor
+CMD ["sh", "-c", "rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* && export PORT=\"${PORT:-8080}\" && sed -i \"s/Listen .*/Listen $PORT/\" /etc/apache2/ports.conf && sed -i \"s/<VirtualHost \\*:.*>/<VirtualHost \\*:$PORT>/\" /etc/apache2/sites-available/000-default.conf && php artisan storage:link --force && php artisan config:clear && php artisan route:clear && php artisan view:clear && php artisan migrate --force && exec /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf"]

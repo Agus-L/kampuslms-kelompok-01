@@ -13,17 +13,19 @@
                 </p>
             </div>
 
-            @if (session('reset_url'))
+            @if (session('success'))
                 <div class="alert alert-success" style="margin-bottom: 1.5rem; font-size: 0.88rem; line-height: 1.5;">
-                    <div>✅ <strong>Tautan Reset Berhasil Dibuat!</strong></div>
-                    <div style="margin-top: 0.5rem; font-size: 0.82rem; color: var(--text-muted);">
-                        (Simulasi Pengujian Lokal / Development):
-                    </div>
-                    <div style="margin-top: 0.5rem;">
-                        <a href="{{ session('reset_url') }}" style="display: inline-block; padding: 0.4rem 0.8rem; background: var(--primary); color: #ffffff; text-decoration: none; border-radius: 0.375rem; font-weight: 600; font-size: 0.82rem;">
-                            👉 Buka Halaman Reset Kata Sandi
-                        </a>
-                    </div>
+                    <div>✅ <strong>{{ session('success') }}</strong></div>
+                    @if (app()->isLocal() && session('reset_url'))
+                        <div style="margin-top: 0.5rem; font-size: 0.82rem; color: var(--text-muted);">
+                            (Simulasi Pengujian Lokal / Development):
+                        </div>
+                        <div style="margin-top: 0.5rem;">
+                            <a href="{{ session('reset_url') }}" style="display: inline-block; padding: 0.4rem 0.8rem; background: var(--primary); color: #ffffff; text-decoration: none; border-radius: 0.375rem; font-weight: 600; font-size: 0.82rem;">
+                                👉 Buka Halaman Reset Kata Sandi
+                            </a>
+                        </div>
+                    @endif
                 </div>
             @endif
 

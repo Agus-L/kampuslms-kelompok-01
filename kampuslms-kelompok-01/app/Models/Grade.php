@@ -37,6 +37,8 @@ class Grade extends Model
     protected function casts(): array
     {
         return [
+            'submission_id' => 'integer',
+            'graded_by' => 'integer',
             'score' => 'decimal:2',
             'graded_at' => 'datetime',
         ];

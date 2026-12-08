@@ -64,6 +64,8 @@ class Material extends Model
     protected function casts(): array
     {
         return [
+            'course_id' => 'integer',
+            'uploaded_by' => 'integer',
             'file_size' => 'integer',
         ];
     }

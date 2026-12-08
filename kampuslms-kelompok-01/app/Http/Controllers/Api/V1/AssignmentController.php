@@ -9,6 +9,7 @@ use App\Http\Resources\V1\AssignmentResource;
 use App\Models\Assignment;
 use App\Models\Course;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 /**
  * API AssignmentController — CRUD Tugas (standalone).
@@ -73,12 +74,13 @@ class AssignmentController extends Controller
 
         // Cek: dosen harus pengampu course tempat assignment ini berada
         abort_unless(
-            $user->role === 'dosen' && $assignment->course->lecturer_id === $user->id,
+            $user->role === 'dosen' && (int) $assignment->course->lecturer_id === (int) $user->id,
             403,
             'Anda tidak memiliki akses ke sumber daya ini.'
         );
 
-        $assignment->update($request->validated());
+        // Tolak pengubahan course_id agar tugas tidak bisa dipindahkan ke mata kuliah dosen lain
+        $assignment->update(Arr::except($request->validated(), ['course_id']));
 
         return new AssignmentResource($assignment);
     }
