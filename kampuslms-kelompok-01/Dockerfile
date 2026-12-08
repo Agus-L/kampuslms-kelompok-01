@@ -18,6 +18,7 @@ RUN apt-get update && apt-get install -y \
     && mkdir -p /var/log/supervisor \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo_mysql pdo_sqlite mbstring exif pcntl bcmath gd zip \
+    && { echo 'upload_max_filesize = 25M'; echo 'post_max_size = 25M'; } > /usr/local/etc/php/conf.d/uploads.ini \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # 2. Install Node.js 20 & NPM (Wajib untuk kompilasi Vite & Tailwind CSS v4)

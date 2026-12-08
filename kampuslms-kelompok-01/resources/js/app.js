@@ -177,11 +177,97 @@ function setupNavToggle() {
     });
 }
 
+// ── Validasi Ukuran Berkas Unggahan Sebelum Submit ──
+function setupFileUploadValidation() {
+    document.querySelectorAll('input[type="file"][data-max-mb]').forEach(input => {
+        const form = input.closest('form');
+        if (!form) return;
+
+        const maxMb = Number(input.dataset.maxMb || 5);
+        const maxBytes = maxMb * 1024 * 1024;
+
+        // Cari atau buat elemen pesan error inline tepat di bawah input/hint berkas
+        let errorEl = form.querySelector(`[data-file-error-for="${input.id}"]`);
+        if (!errorEl) {
+            errorEl = document.createElement('p');
+            errorEl.className = 'form-error';
+            errorEl.setAttribute('data-file-error-for', input.id);
+            errorEl.style.color = '#f87171';
+            errorEl.style.fontSize = '0.82rem';
+            errorEl.style.marginTop = '0.35rem';
+            errorEl.style.display = 'none';
+            input.insertAdjacentElement('afterend', errorEl);
+        }
+
+        function setFileError(message) {
+            if (message) {
+                errorEl.textContent = message;
+                errorEl.style.display = 'block';
+                input.classList.add('form-input-error');
+                input.setAttribute('aria-invalid', 'true');
+            } else {
+                errorEl.textContent = '';
+                errorEl.style.display = 'none';
+                input.classList.remove('form-input-error');
+                input.removeAttribute('aria-invalid');
+            }
+        }
+
+        function validateFileInput() {
+            // Pada form materi, lewati validasi berkas jika tipe yang dipilih adalah link
+            const typeSelect = form.querySelector('#type');
+            if (typeSelect && typeSelect.value === 'link') {
+                setFileError('');
+                return true;
+            }
+
+            const file = input.files && input.files[0];
+            if (!file) {
+                setFileError('');
+                return true;
+            }
+
+            if (file.size > maxBytes) {
+                const actualMb = (file.size / (1024 * 1024)).toFixed(2);
+                setFileError(`Ukuran berkas maksimal ${maxMb} MB (berkas yang Anda pilih ${actualMb} MB). Silakan pilih berkas yang lebih kecil.`);
+                return false;
+            }
+
+            const acceptAttr = input.getAttribute('accept');
+            if (acceptAttr) {
+                const allowedExts = acceptAttr
+                    .split(',')
+                    .map(ext => ext.trim().toLowerCase())
+                    .filter(Boolean);
+                const fileName = file.name.toLowerCase();
+                const hasValidExt = allowedExts.some(ext => fileName.endsWith(ext));
+                if (allowedExts.length > 0 && !hasValidExt) {
+                    setFileError(`Format berkas tidak didukung. Format yang diizinkan: ${allowedExts.join(', ').toUpperCase()}.`);
+                    return false;
+                }
+            }
+
+            setFileError('');
+            return true;
+        }
+
+        input.addEventListener('change', validateFileInput);
+
+        form.addEventListener('submit', (e) => {
+            if (!validateFileInput()) {
+                e.preventDefault();
+                input.focus();
+            }
+        });
+    });
+}
+
 function initApp() {
     setupThemeToggle();
     setupUserFilter();
     setupDeleteModals();
     setupNavToggle();
+    setupFileUploadValidation();
 }
 
 if (document.readyState === 'loading') {

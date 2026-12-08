@@ -173,6 +173,10 @@
             <div class="alert alert-error" role="alert">
                 ❌ {{ session('error') }}
             </div>
+        @elseif (request()->query('upload_error') === 'too_large')
+            <div class="alert alert-error" role="alert">
+                ❌ Ukuran berkas terlalu besar untuk diproses server. Silakan pilih berkas yang lebih kecil sesuai batas maksimal.
+            </div>
         @endif
 
         {{ $slot }}

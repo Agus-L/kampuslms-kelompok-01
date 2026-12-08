@@ -79,6 +79,8 @@ class SubmissionGradedNotification extends Notification implements ShouldQueue
      */
     public function toArray(object $notifiable): array
     {
+        $this->grade->loadMissing('submission.assignment.course');
+
         $submission = $this->grade->submission;
         $assignment = $submission->assignment;
         $course = $assignment->course;
@@ -98,6 +100,8 @@ class SubmissionGradedNotification extends Notification implements ShouldQueue
      */
     public function toMail(object $notifiable): MailMessage
     {
+        $this->grade->loadMissing('submission.assignment.course');
+
         $submission = $this->grade->submission;
         $assignment = $submission->assignment;
         $course = $assignment->course;
