@@ -9,14 +9,15 @@ use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
 use Carbon\Carbon;
+use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 // Fallback polyfill jika fakerphp/faker tidak terinstall di produksi (--no-dev)
-if (! function_exists('fake')) {
-    function fake()
+if (! class_exists(Factory::class) && ! function_exists('Database\\Seeders\\fake')) {
+    function fake(?string $locale = null)
     {
         return new class
         {
@@ -51,6 +52,30 @@ if (! function_exists('fake')) {
                 $val = $min + (mt_rand() / mt_getrandmax()) * ($max - $min);
 
                 return round($val, $decimals);
+            }
+
+            public function sentence(): string
+            {
+                return Arr::random([
+                    'Kerjakan sesuai petunjuk dan kumpulkan tepat waktu.',
+                    'Pastikan format berkas sesuai ketentuan yang berlaku.',
+                    'Sertakan penjelasan yang rapi dan mudah dipahami.',
+                ]);
+            }
+
+            public function optional(float $weight = 0.5): object
+            {
+                if ((mt_rand(1, 100) / 100) <= $weight) {
+                    return $this;
+                }
+
+                return new class
+                {
+                    public function __call(string $name, array $arguments): mixed
+                    {
+                        return null;
+                    }
+                };
             }
         };
     }
